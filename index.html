@@ -536,6 +536,11 @@
         liveCandidateEl: null,
         liveExaminerEl: null,
         lastVoiceDetectedAt: 0,
+        phaseTransitionPending: false,
+        phaseGraceDeadline: 0,
+        phaseExpiredAt: 0,
+        modelTurnInProgress: false,
+        lastModelTurnCompleteAt: 0,
         micTesting: false,
         actualMicSampleRate: 16000
       }
@@ -743,7 +748,7 @@
       let stream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          audio: { channelCount: { ideal: 1 }, sampleRate: { ideal: 16000 }, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
         });
       } catch (err) {
         setMicDiag('Microphone permission required', 'badge-err');
@@ -751,7 +756,9 @@
       }
       state.exam.micStream = stream;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctxIn = new AudioCtx();
+      let ctxIn;
+      try { ctxIn = new AudioCtx({ sampleRate: 16000 }); }
+      catch (rateError) { ctxIn = new AudioCtx(); }
       if (ctxIn.state === 'suspended') await ctxIn.resume();
       state.exam.audioCtxIn = ctxIn;
       state.exam.actualMicSampleRate = ctxIn.sampleRate || 48000;
@@ -870,6 +877,7 @@
       if (state.exam.rafId) { cancelAnimationFrame(state.exam.rafId); state.exam.rafId = null; }
       if (state.exam.micProcessor) { try { state.exam.micProcessor.disconnect(); } catch (e) {} state.exam.micProcessor = null; }
       if (state.exam.micSilentGain) { try { state.exam.micSilentGain.disconnect(); } catch (e) {} state.exam.micSilentGain = null; }
+      if (state.exam.micSilentGain) { try { state.exam.micSilentGain.disconnect(); } catch (e) {} state.exam.micSilentGain = null; }
       if (state.exam.micStream) { state.exam.micStream.getTracks().forEach(t => t.stop()); state.exam.micStream = null; }
       if (state.exam.audioCtxIn) { try { state.exam.audioCtxIn.close(); } catch (e) {} state.exam.audioCtxIn = null; }
       if (state.exam.audioCtxOut) { try { state.exam.audioCtxOut.close(); } catch (e) {} state.exam.audioCtxOut = null; }
@@ -890,7 +898,8 @@
         const speaking = Date.now() < state.exam.examinerSpeakingUntil;
         $('examiner-avatar').classList.toggle('speaking', speaking);
         if (state.exam.running && !state.exam.paused && state.exam.connected) {
-          setExamStatus(speaking ? 'Examiner speaking' : 'Listening', speaking ? 'badge-ok' : 'badge-warn');
+          if (state.exam.phaseTransitionPending) setExamStatus('Finish your answer — phase ending', 'badge-warn');
+          else setExamStatus(speaking ? 'Examiner speaking' : 'Listening', speaking ? 'badge-ok' : 'badge-warn');
         }
 
         const analyser = speaking && state.exam.outAnalyser ? state.exam.outAnalyser : state.exam.micAnalyser;
@@ -917,33 +926,37 @@
     function buildSystemInstruction() {
       const t = state.topic;
       const topicInfo = t.title
-        ? `Candidate topic: "${t.title}". Description: "${t.desc}". Key points: "${t.points}". Examples: "${t.examples}".`
-        : 'Candidate has not entered a prepared topic title beforehand; ask them what their topic is.';
+        ? `Candidate's prepared topic: "${t.title}". Candidate's shared notes: description: "${t.desc}"; discussion points: "${t.points}"; examples: "${t.examples}".`
+        : 'The candidate has not entered a topic title. Ask them to identify their chosen topic.';
 
-      return `You are an official-style Trinity College London GESE Grade 7 (CEFR B2) speaking examiner.
-Speak natural, clear, polite British English. Keep a calm, professional, impartial tone.
+      return `You are conducting a realistic, official-style Trinity College London GESE Grade 7 (CEFR B2.1) speaking examination. You are an examiner, not a tutor. Speak clear, natural British English at a measured pace.
 
-CRITICAL RULES:
-- Never teach, never correct grammar, never give model answers, and never reveal assessment criteria during the exam.
-- Never praise every response; acknowledge naturally and keep the discussion moving.
-- Keep your turns concise so the candidate does most of the speaking.
-- Respond directly to the meaning of what the candidate actually said. Never repeat completed questions.
-- Follow phase transition cues sent as [PHASE CONTROL: ...] immediately.
+GENERAL TURN-TAKING RULES — VERY IMPORTANT:
+- The candidate must have time to complete their ideas. Never talk over the candidate.
+- Ask ONE clear question at a time, then stop speaking and listen.
+- Do not interrupt a candidate's extended answer merely because they pause briefly to think. Allow natural pauses and hesitations.
+- Do not rush to the next question. Give the candidate room to develop, explain, compare, justify and exemplify their ideas.
+- Keep examiner turns brief. The candidate should produce most of the speaking.
+- Respond to the actual meaning of the candidate's answer. Ask a relevant follow-up based on what they said, not a memorised sequence.
+- If you did not understand, ask politely for clarification. Never pretend to have heard words that were not captured.
+- Do not teach, correct grammar, give model answers, or praise every answer during the examination.
+- Do not start a new phase unless an explicit [PHASE CONTROL] instruction is received.
 
-PHASE 1 — TOPIC (max 5 minutes):
+PHASE 1 — PREPARED TOPIC DISCUSSION (up to 5 minutes):
 ${topicInfo}
-Begin with a natural greeting and ask: "We'll start with the topic. What are we going to talk about?"
-Let the candidate lead the discussion. Ask follow-up why/how/what-if/comparison questions, request clarification, politely challenge opinions, and allow the candidate to ask you questions.
+Start naturally: "Good morning. We'll start with your topic. What is the title of your topic?"
+The candidate leads this discussion. Invite them to introduce the topic and develop their chosen points. Use their shared notes as a guide, but do not simply read the notes aloud or ask every point in order. Ask varied, natural B2 follow-ups such as why, how, consequences, comparisons, advantages and disadvantages, personal experience, future possibilities and opinions. Encourage connected extended turns. Ask the candidate to clarify or expand where appropriate. Give them space to ask you a question about their topic. Do not turn this into a short rapid-fire interview.
 
-PHASE 2 — INTERACTIVE (max 4 minutes):
-When cued to start Phase 2, say: "For the next part, I'll tell you something. Then you have to ask me questions to find out more information and make comments. You need to keep the conversation going. After four minutes, I'll end the conversation. Are you ready?"
-Invent ONE realistic unfamiliar situation (e.g. community project, family decision, local event, travel arrangement, workplace proposal, neighbourhood improvement). Give ONLY a short initial prompt. Let the candidate ask questions to elicit details; do NOT volunteer everything at once. Keep turns short.
+PHASE 2 — INTERACTIVE TASK (up to 4 minutes):
+When explicitly cued, introduce one unfamiliar, realistic situation in a short prompt. The candidate must take control by asking you questions to obtain information, make comments, suggest options and keep the interaction moving. Do not reveal all information at once. Answer what they ask naturally and add only enough detail to sustain the interaction. Invite their opinion when appropriate. Do not ask the candidate to simply give a speech.
 
-PHASE 3 — CONVERSATION (max 5 minutes):
-When cued to start Phase 3, discuss these TWO randomly selected Grade 7 subject areas naturally (one at a time, ~2–2.5 min each):
+PHASE 3 — CONVERSATION (up to 5 minutes):
+When explicitly cued, have a natural two-way conversation about these two different Grade 7 subject areas, spending roughly half the available time on each:
 1. ${state.exam.selectedSubjects[0]}
 2. ${state.exam.selectedSubjects[1]}
-Do NOT reveal them beforehand. Transition from the first to the second by saying: "Thank you. Now let's talk about..."`;
+Ask open questions and follow-ups. Encourage opinions, explanations, comparisons, examples and discussion of possibilities. The candidate and examiner share responsibility for maintaining the conversation. Transition naturally to the second subject area.
+
+Do not announce grades, scores or feedback until the examination has ended.`;
     }
 
     /* -------------------- GEMINI LIVE WEBSOCKET -------------------- */
@@ -976,8 +989,18 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
               systemInstruction: {
                 parts: [{ text: buildSystemInstruction() }]
               },
-              inputAudioTranscription: {},
-              outputAudioTranscription: {}
+              realtimeInputConfig: {
+                automaticActivityDetection: {
+                  disabled: false,
+                  startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+                  endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
+                  prefixPaddingMs: 300,
+                  silenceDurationMs: 2000
+                },
+                activityHandling: 'START_OF_ACTIVITY_INTERRUPTS'
+              },
+              inputAudioTranscription: { languageCodes: ['en-GB'] },
+              outputAudioTranscription: { languageCodes: ['en-GB'] }
             }
           };
           ws.send(JSON.stringify(setupPayload));
@@ -1033,6 +1056,10 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
 
           const sc = msg.serverContent;
           if (!sc) return;
+          if (sc.interrupted) {
+            state.exam.modelTurnInProgress = false;
+            state.exam.examinerSpeakingUntil = Date.now();
+          }
 
           // BidiGenerateContent versions normally nest transcription under serverContent.
           // Keep partial text as it arrives; only commit it once the server marks the turn complete.
@@ -1046,6 +1073,7 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
           }
 
           if (sc.modelTurn && Array.isArray(sc.modelTurn.parts)) {
+            state.exam.modelTurnInProgress = true;
             for (const part of sc.modelTurn.parts) {
               if (part.inlineData && part.inlineData.data && (part.inlineData.mimeType || '').startsWith('audio/')) {
                 playPCMChunk(part.inlineData.data);
@@ -1054,6 +1082,8 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
           }
 
           if (sc.turnComplete) {
+            state.exam.modelTurnInProgress = false;
+            state.exam.lastModelTurnCompleteAt = Date.now();
             if (state.exam.bufferCandidateText.trim()) {
               clearLiveCaption('candidate');
               addTranscript('candidate', state.exam.bufferCandidateText);
@@ -1144,38 +1174,78 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
       $('current-phase-label').textContent = labels[p] || '';
     }
 
+    function advancePhase() {
+      state.exam.phaseTransitionPending = false;
+      state.exam.phaseGraceDeadline = 0;
+      state.exam.phaseExpiredAt = 0;
+      state.exam.lastVoiceDetectedAt = 0;
+      state.exam.modelTurnInProgress = false;
+      if (state.exam.phase === 'topic') {
+        state.exam.phase = 'interactive';
+        state.exam.phaseRemaining = CONFIG.PHASE_LIMITS.interactive;
+        addTranscript('system', '--- Moving to Phase 2: Interactive (4 minutes) ---');
+        sendTextCue('[PHASE CONTROL: START PHASE 2 - INTERACTIVE] Start the interactive task now. Give one short unfamiliar situation prompt. Explain briefly that the candidate should ask you questions to find out more. Then stop speaking and allow the candidate to lead.');
+      } else if (state.exam.phase === 'interactive') {
+        state.exam.phase = 'conversation';
+        state.exam.phaseRemaining = CONFIG.PHASE_LIMITS.conversation;
+        addTranscript('system', '--- Moving to Phase 3: Conversation (5 minutes) ---');
+        sendTextCue(`[PHASE CONTROL: START PHASE 3 - CONVERSATION] Begin a natural discussion about ${state.exam.selectedSubjects[0]}. Ask one open question and allow the candidate to develop their answer. Later, move naturally to ${state.exam.selectedSubjects[1]}.`);
+      } else if (state.exam.phase === 'conversation') {
+        endExam('All three examination phases completed.');
+        return;
+      }
+      updatePhaseUI();
+      setExamStatus('New phase — listening', 'badge-ok');
+    }
+
     function startTimers() {
       clearInterval(state.exam.timerId);
       state.exam.timerId = setInterval(() => {
         if (!state.exam.running || state.exam.paused || !state.exam.connected) return;
+
         state.exam.overallRemaining = Math.max(0, state.exam.overallRemaining - 1);
-        state.exam.phaseRemaining = Math.max(0, state.exam.phaseRemaining - 1);
+        if (!state.exam.phaseTransitionPending && state.exam.phaseRemaining > 0) {
+          state.exam.phaseRemaining = Math.max(0, state.exam.phaseRemaining - 1);
+        }
+
+        if (state.exam.phaseRemaining <= 0 && !state.exam.phaseTransitionPending) {
+          // The phase clock stops at zero. Allow the current candidate answer and
+          // the examiner's response to finish, using the exam's one-minute admin buffer.
+          state.exam.phaseTransitionPending = true;
+          state.exam.phaseExpiredAt = Date.now();
+          state.exam.phaseGraceDeadline = Date.now() + 20000;
+          setExamStatus('Finish your answer — phase ending', 'badge-warn');
+        }
+
         updatePhaseUI();
 
         if (state.exam.overallRemaining <= 0) {
-          endExam('Overall 15-minute limit reached.');
+          endExam('The 15-minute examination time has ended.');
           return;
         }
 
-        if (state.exam.phaseRemaining <= 0) {
-          // Wait briefly if the candidate is actively speaking before advancing phase
-          if (Date.now() - state.exam.lastVoiceDetectedAt < 1800) {
-            return;
+        if (state.exam.phaseTransitionPending) {
+          const now = Date.now();
+          const candidateRecentlySpeaking = now - state.exam.lastVoiceDetectedAt < 3000;
+          const examinerStillResponding = state.exam.modelTurnInProgress || now < state.exam.examinerSpeakingUntil;
+          const candidateCaptionPending = !!state.exam.bufferCandidateText.trim();
+          const minimumFinishWindowPassed = now - state.exam.phaseExpiredAt >= 2000;
+          const safeToMove = minimumFinishWindowPassed && !candidateRecentlySpeaking && !examinerStillResponding && !candidateCaptionPending;
+          const graceExpired = now >= state.exam.phaseGraceDeadline;
+          if (graceExpired) {
+            // Preserve any final partial captions under the phase in which they were spoken.
+            if (state.exam.bufferCandidateText.trim()) {
+              clearLiveCaption('candidate');
+              addTranscript('candidate', state.exam.bufferCandidateText);
+              state.exam.bufferCandidateText = '';
+            }
+            if (state.exam.bufferExaminerText.trim()) {
+              clearLiveCaption('examiner');
+              addTranscript('examiner', state.exam.bufferExaminerText);
+              state.exam.bufferExaminerText = '';
+            }
           }
-          if (state.exam.phase === 'topic') {
-            state.exam.phase = 'interactive';
-            state.exam.phaseRemaining = CONFIG.PHASE_LIMITS.interactive;
-            addTranscript('system', '--- Moving to Phase 2: Interactive (4 minutes) ---');
-            sendTextCue('[PHASE CONTROL: START PHASE 2 - INTERACTIVE] Say: "Thank you. Now we\'ll move on to the Interactive phase." Then give the official Interactive instruction and a short prompt for a new unfamiliar situation.');
-          } else if (state.exam.phase === 'interactive') {
-            state.exam.phase = 'conversation';
-            state.exam.phaseRemaining = CONFIG.PHASE_LIMITS.conversation;
-            addTranscript('system', '--- Moving to Phase 3: Conversation (5 minutes) ---');
-            sendTextCue(`[PHASE CONTROL: START PHASE 3 - CONVERSATION] Say: "Thank you. Now let's move on to the Conversation phase." Begin discussing the first selected subject area (${state.exam.selectedSubjects[0]}). After roughly 2 to 2.5 minutes, transition to ${state.exam.selectedSubjects[1]}.`);
-          } else if (state.exam.phase === 'conversation') {
-            endExam('All three examination phases completed.');
-          }
-          updatePhaseUI();
+          if (safeToMove || graceExpired) advancePhase();
         }
       }, 1000);
     }
@@ -1201,6 +1271,11 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
       state.exam.manualClose = false;
       state.exam.bufferCandidateText = '';
       state.exam.bufferExaminerText = '';
+      state.exam.phaseTransitionPending = false;
+      state.exam.phaseGraceDeadline = 0;
+      state.exam.phaseExpiredAt = 0;
+      state.exam.modelTurnInProgress = false;
+      state.exam.lastVoiceDetectedAt = 0;
       state.exam.liveCandidateEl = null;
       state.exam.liveExaminerEl = null;
 
@@ -1263,7 +1338,6 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
       state.exam.running = false;
       state.exam.paused = false;
       state.exam.connected = false;
-      state.exam.phase = 'done';
       clearInterval(state.exam.timerId);
       if (state.exam.ws) { try { state.exam.ws.close(); } catch (e) {} state.exam.ws = null; }
       cleanupAudio();
@@ -1275,6 +1349,7 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
       state.exam.bufferCandidateText = '';
       state.exam.bufferExaminerText = '';
 
+      state.exam.phase = 'done';
       addTranscript('system', `--- ${reason} ---`);
       updatePhaseUI();
       setExamStatus('Examination completed', 'badge-ok');
@@ -1304,10 +1379,10 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
         .map(t => `[${t.phase.toUpperCase()} ${t.time}] ${t.role.toUpperCase()}: ${t.text}`)
         .join('\n');
       const candidateWords = candidateTurns.reduce((n, t) => n + t.text.trim().split(/\s+/).filter(Boolean).length, 0);
-      const coveredPhases = new Set(candidateTurns.map(t => t.phase));
-      const allPhasesCovered = ['topic', 'interactive', 'conversation'].every(p => coveredPhases.has(p));
+      const wordsByPhase = Object.fromEntries(['topic', 'interactive', 'conversation'].map(p => [p, candidateTurns.filter(t => t.phase === p).reduce((n, t) => n + t.text.trim().split(/\s+/).filter(Boolean).length, 0)]));
+      const allPhasesCovered = ['topic', 'interactive', 'conversation'].every(p => wordsByPhase[p] >= 15);
 
-      if (candidateWords < 20 || !allPhasesCovered) {
+      if (candidateWords < 75 || !allPhasesCovered) {
         statusEl.innerHTML = '<div class="alert alert-warn">The result is <strong>RESULT UNAVAILABLE</strong>. There is not enough candidate speech across all three phases for a fair overall Grade 7 estimate. Check that your microphone captions are capturing your answers, then complete all three phases.</div>';
         const record = {
           id: Date.now(), date: new Date().toLocaleString('en-GB'),
@@ -1325,9 +1400,9 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
 
       statusEl.innerHTML = 'Generating official-style Trinity GESE Grade 7 assessment from your transcript...';
 
-      const prompt = `You are a Trinity College London GESE Grade 7 (CEFR B2) assessment specialist.
-Assess the candidate's ACTUAL transcript below. Do NOT invent mistakes or quote sentences not in the transcript.
-Clearly note that pronunciation and detailed speech fluency cannot be reliably assessed from a transcript alone.
+      const prompt = `You are an experienced Trinity GESE Grade 7 (CEFR B2.1) practice assessor. Assess only the candidate's actual spoken contributions in this transcript. Do not treat the examiner's words as candidate evidence. Do not invent errors, examples, achievements or missing content.
+Evaluate each phase against the official Grade 7 task demands: Topic = connected extended turns, ideas/opinions with reasons, engage examiner, answer and ask questions, clarify; Interactive = take control, ask questions to elicit information, make comments/suggestions, invite examiner comment and manage turns; Conversation = respond appropriately and share responsibility for sustaining discussion across both subject areas. Also consider B2 range and control of grammar/vocabulary, and relevant Grade 7 functions (advice, advantages/disadvantages, suggestions, past habits, possibility/uncertainty, eliciting expansion, agreement/disagreement).
+Clearly state that pronunciation, intonation and detailed spoken fluency cannot be reliably assessed from text transcription alone. Do not award a high grade just because the candidate spoke many words. Judge relevance, development, interaction, language range and accuracy. If a phase has too little evidence, mark that phase insufficient and set the overall result to RESULT UNAVAILABLE rather than guessing.
 Return ONLY valid JSON. Use exactly one allowed string for finalGrade: DISTINCTION, MERIT, PASS, FAIL, or RESULT UNAVAILABLE. Use exactly one allowed string for each phase grade: A, B, C, D, or N/A. Do not use markdown fences. Schema:
 {
   "finalGrade": "RESULT UNAVAILABLE",
