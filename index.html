@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trinity GESE Grade 7 (B2) — AI Speaking Examiner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f8;
+      --text: #111827;
+      --text-muted: #526074;
+      --border: #dfe4ee;
+      --primary: #1b2f5b;
+      --primary-hover: #132242;
+      --accent: #a61c3c;
+      --accent-soft: #fdf2f4;
+      --success: #0f766e;
+      --success-soft: #ecfdf5;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.08);
+      --shadow-lg: 0 18px 40px rgba(17, 24, 39, 0.12);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #131c31;
+        --surface-alt: #1a2540;
+        --text: #f3f4f6;
+        --text-muted: #9aa7bd;
+        --border: #26334d;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --accent: #f43f5e;
+        --accent-soft: rgba(244, 63, 94, 0.12);
+        --success: #14b8a6;
+        --success-soft: rgba(20, 184, 166, 0.12);
+        --warning: #f59e0b;
+        --warning-soft: rgba(245, 158, 11, 0.12);
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.12);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+    /* Layout */
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    header.topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
+    .brand-crest {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #1b2f5b, #a61c3c);
+      color: #fff; font-family: var(--font-serif); font-weight: 700; font-size: 1.15rem;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; line-height: 1.2; }
+    .brand-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    nav.top-nav { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: 1px solid transparent; padding: 0.45rem 0.85rem;
+      border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 0.88rem; color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    main.container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; flex: 1; }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: 1.25rem; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .card-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .hero {
+      background: linear-gradient(135deg, #1b2f5b 0%, #243e75 65%, #7c1f3c 100%);
+      color: #fff; border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 { font-family: var(--font-serif); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; margin-bottom: 0.5rem; }
+    .hero p { color: rgba(255,255,255,0.88); max-width: 68ch; font-size: 0.96rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.35rem; }
+
+    .grid { display: grid; gap: 1.25rem; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.65rem 1.2rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.9rem;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-white { background: #fff; color: #1b2f5b; }
+    .btn-white:hover:not(:disabled) { background: #f1f5f9; }
+    .btn-outline-white { background: transparent; color: #fff; border-color: rgba(255,255,255,0.45); }
+    .btn-outline-white:hover:not(:disabled) { background: rgba(255,255,255,0.12); }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { filter: brightness(0.96); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(185,28,28,0.25); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.82rem; }
+
+    /* Forms */
+    .form-group { margin-bottom: 1.1rem; }
+    .form-label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.35rem; }
+    .form-hint { font-size: 0.79rem; color: var(--text-muted); margin-top: 0.25rem; }
+    .form-control {
+      width: 100%; padding: 0.65rem 0.85rem; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(27, 47, 91, 0.12); }
+    textarea.form-control { min-height: 90px; resize: vertical; }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+    .badge-err { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .badge-primary { background: rgba(27,47,91,0.1); color: var(--primary); border-color: transparent; }
+
+    .alert {
+      padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.88rem;
+      border: 1px solid transparent; margin-bottom: 1rem;
+    }
+    .alert-warn { background: var(--warning-soft); color: var(--warning); border-color: rgba(180,83,9,0.2); }
+    .alert-err { background: var(--danger-soft); color: var(--danger); border-color: rgba(185,28,28,0.2); }
+    .alert-ok { background: var(--success-soft); color: var(--success); border-color: rgba(15,118,110,0.2); }
+    .alert-info { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+
+    /* Exam Room */
+    .exam-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.25rem; align-items: start; }
+    @media (max-width: 900px) { .exam-grid { grid-template-columns: 1fr; } }
+
+    .examiner-stage {
+      text-align: center; padding: 2rem 1.5rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+    }
+    .avatar-ring {
+      width: 120px; height: 120px; margin: 0 auto 1rem; border-radius: 50%;
+      display: grid; place-items: center; position: relative;
+      background: linear-gradient(135deg, #1b2f5b, #334e85);
+      color: #fff; font-family: var(--font-serif); font-size: 2.3rem; font-weight: 700;
+      border: 4px solid var(--border); transition: all 0.2s ease;
+    }
+    .avatar-ring.speaking {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 10px rgba(166, 28, 60, 0.16);
+      transform: scale(1.03);
+    }
+    .avatar-ring.listening {
+      border-color: var(--success);
+      box-shadow: 0 0 0 8px rgba(15, 118, 110, 0.15);
+    }
+    .timer-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1.25rem 0;
+    }
+    .timer-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 0.75rem;
+    }
+    .timer-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; }
+    .timer-value { font-size: 1.85rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+    canvas#waveform {
+      width: 100%; height: 76px; border-radius: var(--radius-sm);
+      background: var(--surface-alt); border: 1px solid var(--border); display: block; margin: 1rem 0;
+    }
+    .status-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-bottom: 1rem; }
+    .exam-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1rem; }
+
+    .phase-steps { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+    .phase-pill {
+      flex: 1; padding: 0.45rem 0.5rem; font-size: 0.76rem; font-weight: 600; text-align: center;
+      border-radius: 8px; background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .phase-pill.current { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .phase-pill.done { background: var(--success-soft); color: var(--success); border-color: transparent; }
+
+    .transcript-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      display: flex; flex-direction: column; height: 520px; overflow: hidden;
+    }
+    .transcript-header {
+      padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .transcript-body { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .msg { max-width: 92%; padding: 0.65rem 0.85rem; border-radius: 10px; font-size: 0.88rem; }
+    .msg-examiner { align-self: flex-start; background: var(--surface-alt); border: 1px solid var(--border); }
+    .msg-candidate { align-self: flex-end; background: rgba(27,47,91,0.1); border: 1px solid rgba(27,47,91,0.18); }
+    .msg-system { align-self: center; font-size: 0.76rem; color: var(--text-muted); background: transparent; padding: 0.25rem 0.5rem; text-align: center; }
+    .msg-meta { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.2rem; }
+
+    /* Result Banner */
+    .result-banner {
+      text-align: center; padding: 2.25rem 1.5rem; border-radius: var(--radius);
+      color: #fff; margin-bottom: 1.5rem; box-shadow: var(--shadow-md);
+    }
+    .result-DISTINCTION { background: linear-gradient(135deg, #065f46, #0d9488); }
+    .result-MERIT { background: linear-gradient(135deg, #1b2f5b, #2563eb); }
+    .result-PASS { background: linear-gradient(135deg, #92400e, #d97706); }
+    .result-FAIL { background: linear-gradient(135deg, #7f1d1d, #dc2626); }
+    .result-UNAVAILABLE { background: linear-gradient(135deg, #334155, #475569); }
+    .result-grade { font-family: var(--font-serif); font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: 0.04em; margin: 0.3rem 0; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--surface-alt); }
+
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface); margin-bottom: 0.75rem; flex-wrap: wrap;
+    }
+
+    footer.app-footer {
+      border-top: 1px solid var(--border); background: var(--surface);
+      padding: 1rem 1.5rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-crest">T7</div>
+      <div>
+        <div class="brand-title">Trinity GESE Grade 7 (B2)</div>
+        <div class="brand-sub">AI Voice Speaking Examiner • Personal Practice Suite</div>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="topic">Topic Prep</button>
+      <button class="nav-btn" data-view="exam">Exam Room</button>
+      <button class="nav-btn" data-view="history">History</button>
+      <button class="nav-btn" data-view="settings">API Settings</button>
+      <button class="nav-btn" data-view="guide">Instructions</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero">
+        <div class="badge" style="background:rgba(255,255,255,0.16);color:#fff;border:none;margin-bottom:0.75rem;">
+          Voice-Only • Real-Time Gemini Live API • Official 15-Minute Structure
+        </div>
+        <h1>Trinity GESE Grade 7 (CEFR B2) Mock Examination</h1>
+        <p>
+          Practise the full spoken examination with a real-time British English AI examiner. Speak naturally through your microphone across the Topic, Interactive, and Conversation phases, then receive an official-style <strong>DISTINCTION / MERIT / PASS / FAIL</strong> practice estimate.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-white" id="btn-dash-start">Start New Mock Exam</button>
+          <button class="btn btn-outline-white" data-nav="topic">Prepare Topic</button>
+          <button class="btn btn-outline-white" data-nav="settings">Configure API Key</button>
+        </div>
+      </div>
+
+      <div id="dash-key-banner" class="alert alert-warn" style="display:none;">
+        <strong>API Key Required:</strong> Please enter your Google Gemini API key in <strong>API Settings</strong> before starting a live mock examination.
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:1.25rem;">
+        <div class="card">
+          <div class="badge badge-primary" style="margin-bottom:0.5rem;">Phase 1 • Max 5:00</div>
+          <h3 class="card-title">Topic Phase</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">
+            Candidate-led discussion on your chosen subject. Prepare brief notes beforehand — they stay hidden during the exam so you practise speaking naturally.
+          </p>
+        </div>
+        <div class="card">
+          <div class="badge badge-primary" style="margin-bottom:0.5rem;">Phase 2 • Max 4:00</div>
+          <h3 class="card-title">Interactive Phase</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">
+            The examiner introduces a brand-new realistic situation orally. You must ask questions, elicit information, make suggestions, and keep the interaction going.
+          </p>
+        </div>
+        <div class="card">
+          <div class="badge badge-primary" style="margin-bottom:0.5rem;">Phase 3 • Max 5:00</div>
+          <h3 class="card-title">Conversation Phase</h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">
+            Two randomly selected official Grade 7 subject areas are discussed naturally, with the examiner exploring past habits, opinions, advantages, and possibilities.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:0.5rem;">Current Setup</h3>
+          <div style="display:flex;flex-direction:column;gap:0.55rem;font-size:0.9rem;">
+            <div style="display:flex;justify-content:space-between;"><span>API Key Status</span><span id="dash-api-status" class="badge badge-err">Not configured</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Prepared Topic</span><span id="dash-topic-status" style="font-weight:600;">Not set</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Live Model</span><span id="dash-model-status" style="font-family:monospace;font-size:0.82rem;">—</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Saved Exams</span><span id="dash-history-count" style="font-weight:600;">0</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:0.5rem;">Privacy &amp; Security Notice</h3>
+          <p style="font-size:0.86rem;color:var(--text-muted);">
+            This is a personal-use, single-file browser application. Your API key and practice history are stored <strong>only in your browser's localStorage</strong>. No third-party servers, databases, or analytics are used. Because live microphone audio is streamed directly to Google's Gemini API for processing, an active internet connection is required. <strong>Do not publish this file with a real API key embedded in the code.</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC PREP -->
+    <section id="view-topic" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Phase 1: Topic Preparation</h2>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Enter your chosen topic details below. Your notes are sent as hidden examiner context only — they are <strong>not displayed as a script</strong> during the examination.</p>
+          </div>
+          <span class="badge badge-primary">Max 5 minutes</span>
+        </div>
+
+        <form id="topic-form">
+          <div class="form-group">
+            <label class="form-label" for="topic-title">Chosen Topic Title *</label>
+            <input class="form-control" id="topic-title" type="text" placeholder="e.g., Learning to play the guitar as an adult" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="topic-desc">Short Description</label>
+            <textarea class="form-control" id="topic-desc" placeholder="A brief overview of why you chose this topic and what you want to discuss."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="topic-notes">Brief Notes / Key Points</label>
+            <textarea class="form-control" id="topic-notes" placeholder="Bullet points, sub-themes, or opinions you would like the examiner to explore."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="topic-examples">Important Experiences or Examples</label>
+            <textarea class="form-control" id="topic-examples" placeholder="Personal stories, comparisons, advantages/disadvantages, or future plans."></textarea>
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save Topic Notes</button>
+            <button type="button" class="btn btn-secondary" id="btn-topic-to-exam">Save &amp; Go to Exam Room</button>
+            <button type="button" class="btn btn-danger" id="btn-topic-clear">Clear Topic</button>
+          </div>
+        </form>
+        <div id="topic-save-msg" class="alert alert-ok" style="display:none;margin-top:1rem;">Topic saved locally.</div>
+      </div>
+    </section>
+
+    <!-- EXAM ROOM -->
+    <section id="view-exam" class="view">
+      <div id="exam-error-banner" class="alert alert-err" style="display:none;"></div>
+
+      <div class="phase-steps">
+        <div class="phase-pill" id="pill-topic">1. Topic Phase (5:00)</div>
+        <div class="phase-pill" id="pill-interactive">2. Interactive Phase (4:00)</div>
+        <div class="phase-pill" id="pill-conversation">3. Conversation Phase (5:00)</div>
+      </div>
+
+      <div class="exam-grid">
+        <div class="examiner-stage">
+          <div class="avatar-ring" id="examiner-avatar" aria-label="Examiner status avatar">EX</div>
+          <div style="font-weight:700;font-size:1.15rem;" id="exam-phase-title">Ready to Begin</div>
+          <div style="font-size:0.86rem;color:var(--text-muted);" id="exam-phase-subtitle">
+            Voice-only Trinity GESE Grade 7 (B2) examination • Maximum 15 minutes
+          </div>
+
+          <div class="status-strip" style="margin-top:0.85rem;">
+            <span class="badge" id="status-state">Ready</span>
+            <span class="badge" id="status-conn">Disconnected</span>
+            <span class="badge" id="status-mic">Mic: Off</span>
+          </div>
+
+          <div class="timer-row">
+            <div class="timer-box">
+              <div class="timer-label">Overall Remaining</div>
+              <div class="timer-value" id="timer-overall">15:00</div>
+            </div>
+            <div class="timer-box">
+              <div class="timer-label" id="timer-phase-label">Phase Remaining</div>
+              <div class="timer-value" id="timer-phase">05:00</div>
+            </div>
+          </div>
+
+          <canvas id="waveform" width="600" height="76" aria-label="Real-time audio waveform"></canvas>
+
+          <div class="exam-controls">
+            <button class="btn btn-primary" id="btn-exam-start">Start Mock Exam</button>
+            <button class="btn btn-secondary" id="btn-exam-pause" disabled>Pause Exam</button>
+            <button class="btn btn-secondary" id="btn-exam-resume" style="display:none;">Resume Exam</button>
+            <button class="btn btn-secondary" id="btn-exam-reconnect" style="display:none;">Retry Connection</button>
+            <button class="btn btn-danger" id="btn-exam-end" disabled>End Examination</button>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.9rem;">
+            Speak naturally into your microphone when <strong>Listening</strong> is active. You may interrupt the examiner politely if needed.
+          </p>
+        </div>
+
+        <div class="transcript-panel">
+          <div class="transcript-header">
+            <span style="font-weight:700;font-size:0.92rem;">Live Captions / Transcript</span>
+            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
+              <input type="checkbox" id="toggle-captions" checked /> Show
+            </label>
+          </div>
+          <div class="transcript-body" id="transcript-body">
+            <div class="msg msg-system">Transcript will appear here once the live examination begins.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="view-result" class="view">
+      <div id="result-content"></div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+        <button class="btn btn-primary" id="btn-result-retry" style="display:none;">Retry Assessment</button>
+        <button class="btn btn-secondary" id="btn-result-export">Export Report (.txt)</button>
+        <button class="btn btn-secondary" data-nav="history">View Practice History</button>
+        <button class="btn btn-secondary" data-nav="dashboard">Back to Dashboard</button>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Practice History</h2>
+            <p style="font-size:0.86rem;color:var(--text-muted);">Stored locally in your browser only. Audio recordings are not saved.</p>
+          </div>
+          <button class="btn btn-danger btn-sm" id="btn-history-clear-all">Delete All History</button>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:0.35rem;">API Settings &amp; Examiner Voice</h2>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:1.1rem;">
+          Your Gemini API key is stored locally in <code>localStorage</code> and never exposed after saving.
+        </p>
+
+        <div class="alert alert-warn">
+          <strong>Security Reminder:</strong> Browser-side API keys can be inspected by anyone who accesses a hosted site. Only use this application for your personal private practice. Never commit or publish <code>index.html</code> containing a real API key.
+        </div>
+
+        <form id="settings-form">
+          <div class="form-group">
+            <label class="form-label" for="setting-api-key">Google Gemini API Key</label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input class="form-control" id="setting-api-key" type="password" placeholder="Enter your Gemini API key (e.g. AIza...)" autocomplete="off" style="flex:1;min-width:220px;" />
+              <button type="button" class="btn btn-secondary" id="btn-clear-key">Clear Key</button>
+            </div>
+            <div class="form-hint" id="saved-key-hint">No key saved yet.</div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label" for="setting-model">Preferred Gemini Live Model</label>
+              <select class="form-control" id="setting-model"></select>
+              <div class="form-hint">If the preferred model is unavailable on your account, automatic fallback tries the next configured model.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setting-voice">Examiner Voice (British English style)</label>
+              <select class="form-control" id="setting-voice">
+                <option value="Puck">Puck (Clear &amp; articulate)</option>
+                <option value="Charon">Charon (Calm &amp; authoritative)</option>
+                <option value="Kore">Kore (Warm &amp; professional)</option>
+                <option value="Fenrir">Fenrir (Deep &amp; measured)</option>
+                <option value="Aoede">Aoede (Friendly &amp; natural)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-weight:500;">
+                <input type="checkbox" id="setting-fallback" checked /> Enable automatic model fallback
+              </label>
+            </div>
+            <div class="form-group">
+              <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-weight:500;">
+                <input type="checkbox" id="setting-captions" checked /> Display live captions during exam
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem;">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="button" class="btn btn-secondary" id="btn-test-conn">Test API Connection</button>
+            <button type="button" class="btn btn-danger" id="btn-reset-settings">Reset All Settings</button>
+          </div>
+        </form>
+        <div id="settings-feedback" style="margin-top:1rem;"></div>
+      </div>
+    </section>
+
+    <!-- INSTRUCTIONS -->
+    <section id="view-guide" class="view">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:0.75rem;">How to Use This Mock Examination</h2>
+        <ol style="padding-left:1.25rem;display:flex;flex-direction:column;gap:0.65rem;font-size:0.92rem;">
+          <li><strong>Enter your Gemini API key:</strong> Open <em>API Settings</em>, paste your key from Google AI Studio, click <em>Save Settings</em>, and run <em>Test API Connection</em>.</li>
+          <li><strong>Prepare your Topic:</strong> Go to <em>Topic Prep</em> and enter your title and brief notes for Phase 1. These notes guide the examiner silently and are not shown during the test.</li>
+          <li><strong>Allow microphone access:</strong> Open <em>Exam Room</em> and click <em>Start Mock Exam</em>. When your browser asks for microphone permission, click <em>Allow</em>. Use headphones for best results so the examiner doesn't hear its own echo.</li>
+          <li><strong>Complete all three phases (15 minutes max):</strong> The JavaScript timer automatically advances you from Topic (5 min) → Interactive (4 min) → Conversation (5 min) and concludes cleanly.</li>
+          <li><strong>Review your official-style estimate:</strong> After the exam ends, your transcript is assessed against Trinity GESE Grade 7 (B2) Task Fulfilment criteria and assigned <strong>DISTINCTION</strong>, <strong>MERIT</strong>, <strong>PASS</strong>, or <strong>FAIL</strong> (unofficial practice estimate).</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:0.5rem;">Hosting on GitHub Pages</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);">
+          Create a new GitHub repository, upload this single <code>index.html</code> file (without any API key inside it), go to <strong>Settings → Pages</strong>, select the <code>main</code> branch and root folder <code>/</code>, and click <strong>Save</strong>. Your mock examiner will be live at your GitHub Pages URL.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Trinity GESE Grade 7 (B2) AI Speaking Examiner • Unofficial personal practice tool • All grades are AI-generated estimates, not official Trinity College London results.
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. CONFIGURABLE GEMINI MODELS & OFFICIAL TRINITY GESE GRADE 7 CONSTANTS
+   * ========================================================================= */
+  const CONFIG = {
+    LIVE_MODELS: [
+      'gemini-4-live',
+      'gemini-3.8-live',
+      'gemini-3-flash-live',
+      'gemini-2.5-flash-native-audio-dialog',
+      'gemini-2.5-flash-native-audio-preview-09-2025'
+    ],
+    ASSESSMENT_MODELS: [
+      'gemini-3.5-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash'
+    ],
+    WS_BASE: 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',
+    REST_BASE: 'https://generativelanguage.googleapis.com/v1beta/models',
+    TIMERS: {
+      TOTAL_MAX_SEC: 15 * 60,       // 15 minutes overall hard cap
+      TOPIC_MAX_SEC: 5 * 60,        // 5 minutes Phase 1
+      INTERACTIVE_MAX_SEC: 4 * 60,  // 4 minutes Phase 2
+      CONVERSATION_MAX_SEC: 5 * 60  // 5 minutes Phase 3
+    },
+    CONVERSATION_SUBJECTS: [
+      'Education',
+      'National customs',
+      'Village and city life',
+      'National and local produce and products',
+      'Early memories',
+      'Pollution and recycling'
+    ],
+    STORAGE_KEYS: {
+      API_KEY: 'gese7_api_key',
+      SETTINGS: 'gese7_settings',
+      TOPIC: 'gese7_topic',
+      HISTORY: 'gese7_history'
+    }
+  };
+
+  /* =========================================================================
+   * 2. APPLICATION STATE
+   * ========================================================================= */
+  const state = {
+    settings: {
+      preferredModel: CONFIG.LIVE_MODELS[0],
+      voice: 'Puck',
+      autoFallback: true,
+      captions: true
+    },
+    topic: { title: '', desc: '', notes: '', examples: '' },
+    history: [],
+    activeResult: null,
+    exam: {
+      running: false,
+      paused: false,
+      connected: false,
+      status: 'Ready', // Ready | Connecting | Listening | Examiner speaking | Processing | Reconnecting | Examination completed | Error
+      phase: 'idle',   // idle | topic | interactive | conversation | ended
+      overallRemaining: CONFIG.TIMERS.TOTAL_MAX_SEC,
+      phaseRemaining: CONFIG.TIMERS.TOPIC_MAX_SEC,
+      selectedSubjects: [],
+      conversationSecondIntroduced: false,
+      transcript: [],  // { role: 'examiner'|'candidate'|'system', text, phase, time }
+      currentModelUsed: null,
+      startedAt: null,
+      timerHandle: null,
+      ws: null,
+      audioCtxIn: null,
+      audioCtxOut: null,
+      micStream: null,
+      micProcessor: null,
+      micAnalyser: null,
+      outAnalyser: null,
+      nextPlayTime: 0,
+      activeSources: [],
+      examinerSpeakingUntil: 0,
+      rafHandle: null,
+      pendingTransition: null,
+      manualClose: false,
+      bufferExaminerText: '',
+      bufferCandidateText: ''
+    }
+  };
+
+  /* =========================================================================
+   * 3. STORAGE HELPERS
+   * ========================================================================= */
+  function loadLocalData() {
+    try {
+      const savedSettings = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.SETTINGS) || 'null');
+      if (savedSettings) state.settings = { ...state.settings, ...savedSettings };
+      const savedTopic = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.TOPIC) || 'null');
+      if (savedTopic) state.topic = { ...state.topic, ...savedTopic };
+      const savedHistory = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.HISTORY) || '[]');
+      if (Array.isArray(savedHistory)) state.history = savedHistory;
+    } catch (e) {
+      console.warn('Could not load localStorage data:', e);
+    }
+  }
+
+  function getApiKey() {
+    return (localStorage.getItem(CONFIG.STORAGE_KEYS.API_KEY) || '').trim();
+  }
+
+  function maskKeyHint(key) {
+    if (!key) return 'No API key saved.';
+    return `API key saved locally (••••${key.slice(-4)}). Full key is hidden for security.`;
+  }
+
+  function saveHistory() {
+    try { localStorage.setItem(CONFIG.STORAGE_KEYS.HISTORY, JSON.stringify(state.history)); }
+    catch (e) { console.warn('History save failed:', e); }
+  }
+
+  /* =========================================================================
+   * 4. UI & NAVIGATION
+   * ========================================================================= */
+  const $ = (id) => document.getElementById(id);
+
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    const el = $(`view-${name}`);
+    if (el) el.classList.add('active');
+    if (name === 'dashboard') updateDashboard();
+    if (name === 'history') renderHistory();
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function updateDashboard() {
+    const key = getApiKey();
+    $('dash-key-banner').style.display = key ? 'none' : 'block';
+    const apiStatus = $('dash-api-status');
+    apiStatus.textContent = key ? 'Configured' : 'Not configured';
+    apiStatus.className = key ? 'badge badge-ok' : 'badge badge-err';
+    $('dash-topic-status').textContent = state.topic.title ? state.topic.title : 'Not set';
+    $('dash-model-status').textContent = state.settings.preferredModel;
+    $('dash-history-count').textContent = String(state.history.length);
+  }
+
+  function setExamStatus(status, connText) {
+    state.exam.status = status;
+    const sEl = $('status-state');
+    sEl.textContent = status;
+    sEl.className = 'badge ' + (
+      status === 'Error' ? 'badge-err' :
+      status === 'Listening' || status === 'Examiner speaking' ? 'badge-ok' :
+      status === 'Reconnecting' || status === 'Connecting' ? 'badge-warn' : ''
+    );
+    if (connText !== undefined) {
+      const cEl = $('status-conn');
+      cEl.textContent = connText;
+      cEl.className = 'badge ' + (state.exam.connected ? 'badge-ok' : 'badge-err');
+    }
+    const avatar = $('examiner-avatar');
+    avatar.classList.toggle('speaking', status === 'Examiner speaking');
+    avatar.classList.toggle('listening', status === 'Listening');
+  }
+
+  function showExamError(msg) {
+    const el = $('exam-error-banner');
+    if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function updatePhaseUI() {
+    const p = state.exam.phase;
+    const titles = {
+      idle: 'Ready to Begin',
+      topic: 'Phase 1 — Topic Phase',
+      interactive: 'Phase 2 — Interactive Phase',
+      conversation: 'Phase 3 — Conversation Phase',
+      ended: 'Examination Completed'
+    };
+    const subs = {
+      idle: 'Voice-only Trinity GESE Grade 7 (B2) examination • Maximum 15 minutes',
+      topic: 'Candidate-led discussion on your chosen topic (notes hidden)',
+      interactive: 'Ask questions, make suggestions, and keep the conversation going',
+      conversation: 'Two randomly chosen official Grade 7 subject areas',
+      ended: 'Generating your official-style assessment from the transcript'
+    };
+    $('exam-phase-title').textContent = titles[p] || 'Exam Room';
+    $('exam-phase-subtitle').textContent = subs[p] || '';
+    $('timer-overall').textContent = formatTime(state.exam.overallRemaining);
+    $('timer-phase').textContent = formatTime(state.exam.phaseRemaining);
+
+    const pillMap = { topic: 0, interactive: 1, conversation: 2, ended: 3, idle: -1 };
+    const idx = pillMap[p] ?? -1;
+    ['pill-topic', 'pill-interactive', 'pill-conversation'].forEach((id, i) => {
+      const el = $(id);
+      el.classList.toggle('current', i === idx);
+      el.classList.toggle('done', idx > i);
+    });
+  }
+
+  function addTranscript(role, text, phaseOverride) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    const entry = {
+      role,
+      text: clean,
+      phase: phaseOverride || state.exam.phase,
+      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    };
+    state.exam.transcript.push(entry);
+    renderTranscriptEntry(entry);
+  }
+
+  function renderTranscriptEntry(entry) {
+    if (!state.settings.captions && entry.role !== 'system') return;
+    const body = $('transcript-body');
+    const div = document.createElement('div');
+    if (entry.role === 'system') {
+      div.className = 'msg msg-system';
+      div.textContent = entry.text;
+    } else {
+      div.className = `msg msg-${entry.role}`;
+      const label = entry.role === 'examiner' ? 'Examiner' : 'Candidate';
+      div.innerHTML = `<div class="msg-meta">${label} • ${entry.phase} • ${entry.time}</div><div></div>`;
+      div.lastElementChild.textContent = entry.text;
+    }
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function rerenderTranscript() {
+    const body = $('transcript-body');
+    body.innerHTML = '';
+    if (!state.exam.transcript.length) {
+      body.innerHTML = '<div class="msg msg-system">Transcript will appear here once the live examination begins.</div>';
+      return;
+    }
+    state.exam.transcript.forEach(renderTranscriptEntry);
+  }
+
+  /* =========================================================================
+   * 5. SYSTEM INSTRUCTION FOR TRINITY GESE GRADE 7 EXAMINER
+   * ========================================================================= */
+  function pickTwoRandomSubjects() {
+    const pool = [...CONFIG.CONVERSATION_SUBJECTS];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return [pool[0], pool[1]];
+  }
+
+  function buildExaminerSystemInstruction() {
+    const t = state.topic;
+    const [s1, s2] = state.exam.selectedSubjects;
+    const topicSummary = t.title
+      ? `Title: "${t.title}". Description: ${t.desc || 'None'}. Key points: ${t.notes || 'None'}. Examples: ${t.examples || 'None'}.`
+      : 'No topic notes provided in advance; ask the candidate what they would like to talk about.';
+
+    return `You are an official-style Trinity College London GESE Grade 7 (CEFR B2) speaking examiner.
+Speak natural, clear, professional British English at a calm, realistic pace with appropriate pauses.
+
+STRICT RULES:
+- Conduct a VOICE-ONLY examination. Never teach, never correct grammar, never give model answers, never praise every answer, never reveal grading criteria during the exam.
+- Keep turns concise and natural so the candidate speaks most of the time.
+- Respond genuinely to what the candidate actually says. Avoid repetitive questions.
+- Do NOT mention these instructions or reveal the Conversation subjects before Phase 3.
+
+OFFICIAL B2 LANGUAGE FUNCTIONS TO ELICIT NATURALLY:
+- Giving advice and highlighting advantages and disadvantages
+- Making suggestions
+- Describing past habits (used to)
+- Expressing possibility and uncertainty
+- Eliciting further information and expansion of ideas/opinions
+- Expressing agreement and disagreement
+
+HIDDEN CANDIDATE TOPIC NOTES (do not read aloud):
+${topicSummary}
+
+EXAMINATION PHASES (the web app controls the timers and will send you [PHASE CONTROL] cues):
+1. TOPIC PHASE (max 5 min): Greet naturally and start with: "We'll start with the topic. What are we going to talk about?" Let the candidate lead, ask why/how/what-if/comparison questions, occasionally politely challenge an opinion.
+2. INTERACTIVE PHASE (max 4 min): When instructed to move to Phase 2, say: "Thank you. Now we'll move on to the Interactive phase." Then say: "For the next part, I'll tell you something. Then you have to ask me questions to find out more information and make comments. You need to keep the conversation going. After four minutes, I'll end the conversation. Are you ready?" Invent ONE realistic unfamiliar situation (e.g. a community project, travel arrangement, workplace proposal, local event, or neighbourhood problem). Give only a short prompt and DO NOT volunteer all the details at once — let the candidate take control, ask questions, and make suggestions.
+3. CONVERSATION PHASE (max 5 min): Silently remember your two selected subjects are: FIRST "${s1}", SECOND "${s2}". When instructed to move to Phase 3, introduce "${s1}" naturally. When instructed to switch to the second subject, say "Thank you. Now let's talk about ${s2}." Discuss naturally and conclude politely when told the exam has ended.`;
+  }
+
+  /* =========================================================================
+   * 6. AUDIO CAPTURE, PLAYBACK & REAL-TIME WAVEFORM
+   * ========================================================================= */
+  function floatTo16BitPCM(float32Array) {
+    const buffer = new ArrayBuffer(float32Array.length * 2);
+    const view = new DataView(buffer);
+    for (let i = 0; i < float32Array.length; i++) {
+      const s = Math.max(-1, Math.min(1, float32Array[i]));
+      view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Uint8Array(buffer);
+  }
+
+  function arrayBufferToBase64(uint8) {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < uint8.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToInt16(b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new Int16Array(bytes.buffer);
+  }
+
+  async function startMicrophone() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Your browser does not support microphone capture. Please use Chrome, Edge, or Safari.');
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    state.exam.micStream = stream;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctxIn = new AudioCtx({ sampleRate: 16000 });
+    state.exam.audioCtxIn = ctxIn;
+
+    const source = ctxIn.createMediaStreamSource(stream);
+    const analyser = ctxIn.createAnalyser();
+    analyser.fftSize = 256;
+    state.exam.micAnalyser = analyser;
+    source.connect(analyser);
+
+    const processor = ctxIn.createScriptProcessor(4096, 1, 1);
+    state.exam.micProcessor = processor;
+    processor.onaudioprocess = (ev) => {
+      if (!state.exam.running || state.exam.paused || !state.exam.connected || !state.exam.ws || state.exam.ws.readyState !== WebSocket.OPEN) return;
+      const input = ev.inputBuffer.getChannelData(0);
+      const pcm = floatTo16BitPCM(input);
+      const b64 = arrayBufferToBase64(pcm);
+      try {
+        state.exam.ws.send(JSON.stringify({
+          realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: b64 }] }
+        }));
+      } catch (e) { /* handled by ws onerror/onclose */ }
+    };
+    source.connect(processor);
+    processor.connect(ctxIn.destination);
+
+    $('status-mic').textContent = 'Mic: Active';
+    $('status-mic').className = 'badge badge-ok';
+  }
+
+  function initOutputAudio() {
+    if (state.exam.audioCtxOut) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctxOut = new AudioCtx({ sampleRate: 24000 });
+    const outAnalyser = ctxOut.createAnalyser();
+    outAnalyser.fftSize = 256;
+    outAnalyser.connect(ctxOut.destination);
+    state.exam.audioCtxOut = ctxOut;
+    state.exam.outAnalyser = outAnalyser;
+    state.exam.nextPlayTime = ctxOut.currentTime;
+  }
+
+  function playPCMChunk(b64) {
+    initOutputAudio();
+    const ctx = state.exam.audioCtxOut;
+    if (ctx.state === 'suspended') ctx.resume();
+    const int16 = base64ToInt16(b64);
+    const float32 = new Float32Array(int16.length);
+    for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+
+    const buffer = ctx.createBuffer(1, float32.length, 24000);
+    buffer.getChannelData(0).set(float32);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(state.exam.outAnalyser);
+
+    const now = ctx.currentTime;
+    const startAt = Math.max(now + 0.02, state.exam.nextPlayTime);
+    source.start(startAt);
+    state.exam.nextPlayTime = startAt + buffer.duration;
+    state.exam.examinerSpeakingUntil = Date.now() + Math.max(0, (state.exam.nextPlayTime - now) * 1000);
+    state.exam.activeSources.push(source);
+    source.onended = () => {
+      state.exam.activeSources = state.exam.activeSources.filter(s => s !== source);
+    };
+    setExamStatus('Examiner speaking');
+  }
+
+  function stopExaminerPlayback() {
+    state.exam.activeSources.forEach(s => { try { s.stop(); } catch (e) {} });
+    state.exam.activeSources = [];
+    if (state.exam.audioCtxOut) state.exam.nextPlayTime = state.exam.audioCtxOut.currentTime;
+    state.exam.examinerSpeakingUntil = 0;
+  }
+
+  function cleanupAudio() {
+    stopExaminerPlayback();
+    if (state.exam.micProcessor) { try { state.exam.micProcessor.disconnect(); } catch (e) {} state.exam.micProcessor = null; }
+    if (state.exam.micStream) { state.exam.micStream.getTracks().forEach(t => t.stop()); state.exam.micStream = null; }
+    if (state.exam.audioCtxIn) { try { state.exam.audioCtxIn.close(); } catch (e) {} state.exam.audioCtxIn = null; }
+    if (state.exam.audioCtxOut) { try { state.exam.audioCtxOut.close(); } catch (e) {} state.exam.audioCtxOut = null; }
+    state.exam.micAnalyser = null;
+    state.exam.outAnalyser = null;
+    $('status-mic').textContent = 'Mic: Off';
+    $('status-mic').className = 'badge';
+  }
+
+  function startWaveformLoop() {
+    const canvas = $('waveform');
+    const ctx = canvas.getContext('2d');
+    const bufMic = new Uint8Array(128);
+    const bufOut = new Uint8Array(128);
+
+    function draw() {
+      state.exam.rafHandle = requestAnimationFrame(draw);
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      let data = null;
+      let color = '#1b2f5b';
+      const examinerActive = Date.now() < state.exam.examinerSpeakingUntil;
+      if (examinerActive && state.exam.outAnalyser) {
+        state.exam.outAnalyser.getByteTimeDomainData(bufOut);
+        data = bufOut;
+        color = '#a61c3c';
+      } else if (state.exam.running && !state.exam.paused && state.exam.micAnalyser) {
+        state.exam.micAnalyser.getByteTimeDomainData(bufMic);
+        data = bufMic;
+        color = '#0f766e';
+        if (state.exam.status === 'Examiner speaking') setExamStatus('Listening');
+      }
+
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      if (!data) {
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+      } else {
+        const slice = w / data.length;
+        let x = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = data[i] / 128.0;
+          const y = (v * h) / 2;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          x += slice;
+        }
+      }
+      ctx.stroke();
+    }
+    if (state.exam.rafHandle) cancelAnimationFrame(state.exam.rafHandle);
+    draw();
+  }
+
+  /* =========================================================================
+   * 7. GEMINI LIVE API WEBSOCKET SESSION
+   * ========================================================================= */
+  function getCandidateModels() {
+    const pref = state.settings.preferredModel;
+    if (!state.settings.autoFallback) return [pref];
+    const rest = CONFIG.LIVE_MODELS.filter(m => m !== pref);
+    return [pref, ...rest];
+  }
+
+  function sendTextCue(text) {
+    if (!state.exam.ws || state.exam.ws.readyState !== WebSocket.OPEN) return;
+    state.exam.ws.send(JSON.stringify({
+      clientContent: {
+        turns: [{ role: 'user', parts: [{ text }] }],
+        turnComplete: true
+      }
+    }));
+  }
+
+  async function connectLiveSession(isResume = false) {
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error('No Gemini API key configured.');
+
+    const models = getCandidateModels();
+    let lastError = null;
+
+    for (const model of models) {
+      setExamStatus(isResume ? 'Reconnecting' : 'Connecting', `Trying ${model}...`);
+      try {
+        await openWebSocketForModel(model, apiKey, isResume);
+        state.exam.currentModelUsed = model;
+        state.exam.connected = true;
+        setExamStatus('Listening', `Connected (${model})`);
+        $('btn-exam-reconnect').style.display = 'none';
+        return;
+      } catch (err) {
+        lastError = err;
+        console.warn(`Live model ${model} failed:`, err.message);
+      }
+    }
+    throw lastError || new Error('Could not connect to any configured Gemini Live model.');
+  }
+
+  function openWebSocketForModel(model, apiKey, isResume) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const url = `${CONFIG.WS_BASE}?key=${encodeURIComponent(apiKey)}`;
+      const ws = new WebSocket(url);
+      state.exam.ws = ws;
+
+      const timeout = setTimeout(() => {
+        if (!settled) { settled = true; try { ws.close(); } catch (e) {} reject(new Error(`Connection timed out for ${model}.`)); }
+      }, 9000);
+
+      ws.onopen = () => {
+        const setupPayload = {
+          setup: {
+            model: `models/${model}`,
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: state.settings.voice } }
+              }
+            },
+            systemInstruction: {
+              parts: [{ text: buildExaminerSystemInstruction() }]
+            },
+            inputAudioTranscription: {},
+            outputAudioTranscription: {}
+          }
+        };
+        ws.send(JSON.stringify(setupPayload));
+      };
+
+      ws.onmessage = async (event) => {
+        let raw = event.data;
+        if (raw instanceof Blob) raw = await raw.text();
+        let msg;
+        try { msg = JSON.parse(raw); } catch (e) { return; }
+
+        if (msg.setupComplete) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            resolve();
+            if (isResume) {
+              const recent = state.exam.transcript.slice(-6).map(t => `${t.role}: ${t.text}`).join(' | ');
+              sendTextCue(`[RESUME] Connection restored. Current phase: ${state.exam.phase}. Time remaining in phase: ${formatTime(state.exam.phaseRemaining)}. Recent context: ${recent}. Please continue naturally without restarting.`);
+            } else {
+              sendTextCue('[PHASE CONTROL: START PHASE 1 - TOPIC] Please begin the Trinity GESE Grade 7 mock examination now with a natural greeting and ask: "We\'ll start with the topic. What are we going to talk about?"');
+            }
+          }
+          return;
+        }
+
+        if (msg.error) {
+          const errText = msg.error.message || 'Gemini Live API returned an error.';
+          if (!settled) { settled = true; clearTimeout(timeout); reject(new Error(errText)); }
+          else showExamError(errText);
+          return;
+        }
+
+        const sc = msg.serverContent;
+        if (!sc) return;
+
+        if (sc.interrupted) {
+          stopExaminerPlayback();
+          setExamStatus('Listening');
+        }
+
+        if (sc.inputTranscription && sc.inputTranscription.text) {
+          state.exam.bufferCandidateText += sc.inputTranscription.text;
+        }
+        if (sc.outputTranscription && sc.outputTranscription.text) {
+          state.exam.bufferExaminerText += sc.outputTranscription.text;
+        }
+
+        if (sc.modelTurn && Array.isArray(sc.modelTurn.parts)) {
+          for (const part of sc.modelTurn.parts) {
+            if (part.inlineData && part.inlineData.data && (part.inlineData.mimeType || '').startsWith('audio/')) {
+              playPCMChunk(part.inlineData.data);
+            }
+          }
+        }
+
+        if (sc.turnComplete) {
+          if (state.exam.bufferCandidateText.trim()) {
+            addTranscript('candidate', state.exam.bufferCandidateText);
+            state.exam.bufferCandidateText = '';
+          }
+          if (state.exam.bufferExaminerText.trim()) {
+            addTranscript('examiner', state.exam.bufferExaminerText);
+            state.exam.bufferExaminerText = '';
+          }
+        }
+      };
+
+      ws.onerror = () => {
+        if (!settled) {
+          settled = true; clearTimeout(timeout);
+          reject(new Error(`WebSocket connection failed for ${model}. Check API key or model availability.`));
+        }
+      };
+
+      ws.onclose = (ev) => {
+        if (!settled) {
+          settled = true; clearTimeout(timeout);
+          reject(new Error(`Session closed (${ev.code}): ${ev.reason || 'Unavailable model or invalid key.'}`));
+          return;
+        }
+        state.exam.connected = false;
+        if (state.exam.running && !state.exam.manualClose) {
+          state.exam.paused = true;
+          setExamStatus('Reconnecting', 'Connection lost — timer paused');
+          $('btn-exam-reconnect').style.display = 'inline-flex';
+          showExamError('Live API connection dropped. The exam timer is paused. Click "Retry Connection" to resume your current phase.');
+        }
+      };
+    });
+  }
+
+  /* =========================================================================
+   * 8. EXAM FLOW & 15-MINUTE JAVASCRIPT TIMER
+   * ========================================================================= */
+  async function startExam() {
+    if (!getApiKey()) {
+      showExamError('Please configure your Gemini API key in API Settings before starting.');
+      showView('settings');
+      return;
+    }
+    showExamError('');
+    state.exam.manualClose = false;
+    state.exam.running = true;
+    state.exam.paused = false;
+    state.exam.phase = 'topic';
+    state.exam.overallRemaining = CONFIG.TIMERS.TOTAL_MAX_SEC;
+    state.exam.phaseRemaining = CONFIG.TIMERS.TOPIC_MAX_SEC;
+    state.exam.selectedSubjects = pickTwoRandomSubjects();
+    state.exam.conversationSecondIntroduced = false;
+    state.exam.transcript = [];
+    state.exam.bufferCandidateText = '';
+    state.exam.bufferExaminerText = '';
+    state.exam.startedAt = new Date().toISOString();
+    rerenderTranscript();
+    updatePhaseUI();
+
+    $('btn-exam-start').disabled = true;
+    $('btn-exam-pause').disabled = false;
+    $('btn-exam-end').disabled = false;
+    $('btn-exam-resume').style.display = 'none';
+    $('btn-exam-reconnect').style.display = 'none';
+
+    try {
+      await startMicrophone();
+      startWaveformLoop();
+      await connectLiveSession(false);
+      addTranscript('system', `Exam started. Phase 1: Topic Phase (max 5:00). Model: ${state.exam.currentModelUsed}`);
+      startExamTimer();
+    } catch (err) {
+      state.exam.running = false;
+      cleanupAudio();
+      setExamStatus('Error', 'Disconnected');
+      showExamError(err.message || 'Unable to start the live examination.');
+      $('btn-exam-start').disabled = false;
+      $('btn-exam-pause').disabled = true;
+      $('btn-exam-end').disabled = true;
+    }
+  }
+
+  function startExamTimer() {
+    if (state.exam.timerHandle) clearInterval(state.exam.timerHandle);
+    state.exam.timerHandle = setInterval(() => {
+      if (!state.exam.running || state.exam.paused || !state.exam.connected) return;
+
+      state.exam.overallRemaining -= 1;
+      state.exam.phaseRemaining -= 1;
+      updatePhaseUI();
+
+      if (state.exam.overallRemaining <= 0) {
+        endExam(true);
+        return;
+      }
+
+      if (state.exam.phase === 'conversation' && !state.exam.conversationSecondIntroduced && state.exam.phaseRemaining <= 150) {
+        state.exam.conversationSecondIntroduced = true;
+        sendTextCue(`[PHASE CONTROL: SECOND CONVERSATION SUBJECT] Please transition now by saying: "Thank you. Now let's talk about ${state.exam.selectedSubjects[1]}."`);
+      }
+
+      if (state.exam.phaseRemaining <= 0) {
+        if (state.exam.phase === 'topic') {
+          state.exam.phase = 'interactive';
+          state.exam.phaseRemaining = Math.min(CONFIG.TIMERS.INTERACTIVE_MAX_SEC, state.exam.overallRemaining);
+          addTranscript('system', 'Phase 2: Interactive Phase (max 4:00)');
+          sendTextCue('[PHASE CONTROL: START PHASE 2 - INTERACTIVE] Say: "Thank you. Now we\'ll move on to the Interactive phase." Then give the official Interactive phase instruction and introduce a brand-new realistic unfamiliar situation briefly.');
+        } else if (state.exam.phase === 'interactive') {
+          state.exam.phase = 'conversation';
+          state.exam.phaseRemaining = Math.min(CONFIG.TIMERS.CONVERSATION_MAX_SEC, state.exam.overallRemaining);
+          addTranscript('system', 'Phase 3: Conversation Phase (max 5:00)');
+          sendTextCue(`[PHASE CONTROL: START PHASE 3 - CONVERSATION] Say: "Thank you. Now let's move on to the Conversation phase." Introduce the first subject area: "${state.exam.selectedSubjects[0]}".`);
+        } else if (state.exam.phase === 'conversation') {
+          endExam(true);
+        }
+        updatePhaseUI();
+      }
+    }, 1000);
+  }
+
+  function pauseExam() {
+    if (!state.exam.running) return;
+    state.exam.paused = true;
+    stopExaminerPlayback();
+    setExamStatus('Ready', state.exam.connected ? 'Paused (Connected)' : 'Paused');
+    $('btn-exam-pause').style.display = 'none';
+    $('btn-exam-resume').style.display = 'inline-flex';
+    addTranscript('system', 'Examination paused.');
+  }
+
+  function resumeExam() {
+    if (!state.exam.running) return;
+    state.exam.paused = false;
+    setExamStatus('Listening', state.exam.connected ? `Connected (${state.exam.currentModelUsed})` : 'Disconnected');
+    $('btn-exam-pause').style.display = 'inline-flex';
+    $('btn-exam-resume').style.display = 'none';
+    addTranscript('system', 'Examination resumed.');
+  }
+
+  async function retryConnection() {
+    showExamError('');
+    try {
+      await connectLiveSession(true);
+      state.exam.paused = false;
+      addTranscript('system', 'Reconnected. Continuing examination from the same phase and timer.');
+    } catch (err) {
+      setExamStatus('Error', 'Reconnect failed');
+      showExamError(`Reconnection failed: ${err.message}`);
+    }
+  }
+
+  async function endExam(autoEnded = false) {
+    if (state.exam.timerHandle) { clearInterval(state.exam.timerHandle); state.exam.timerHandle = null; }
+    if (state.exam.bufferCandidateText.trim()) { addTranscript('candidate', state.exam.bufferCandidateText); state.exam.bufferCandidateText = ''; }
+    if (state.exam.bufferExaminerText.trim()) { addTranscript('examiner', state.exam.bufferExaminerText); state.exam.bufferExaminerText = ''; }
+
+    state.exam.manualClose = true;
+    state.exam.running = false;
+    state.exam.paused = false;
+    state.exam.connected = false;
+    state.exam.phase = 'ended';
+    if (state.exam.ws) { try { state.exam.ws.close(); } catch (e) {} state.exam.ws = null; }
+    cleanupAudio();
+
+    $('btn-exam-start').disabled = false;
+    $('btn-exam-pause').disabled = true;
+    $('btn-exam-pause').style.display = 'inline-flex';
+    $('btn-exam-resume').style.display = 'none';
+    $('btn-exam-end').disabled = true;
+    $('btn-exam-reconnect').style.display = 'none';
+
+    addTranscript('system', autoEnded ? 'Time limit reached. Examination ended automatically.' : 'Examination ended by candidate.');
+    setExamStatus('Examination completed', 'Disconnected');
+    updatePhaseUI();
+
+    const durationSec = CONFIG.TIMERS.TOTAL_MAX_SEC - state.exam.overallRemaining;
+    const record = {
+      id: Date.now(),
+      date: new Date().toLocaleString('en-GB'),
+      topicTitle: state.topic.title || 'Untitled Topic',
+      duration: formatTime(durationSec),
+      subjects: [...state.exam.selectedSubjects],
+      transcript: [...state.exam.transcript],
+      assessment: null,
+      assessmentError: null
+    };
+    state.activeResult = record;
+    showView('result');
+    await runAssessment(record);
+  }
+
+  /* =========================================================================
+   * 9. OFFICIAL-STYLE POST-EXAMINATION ASSESSMENT
+   * ========================================================================= */
+  async function runAssessment(record) {
+    const content = $('result-content');
+    const retryBtn = $('btn-result-retry');
+    retryBtn.style.display = 'none';
+
+    const spokenTurns = record.transcript.filter(t => t.role === 'candidate' || t.role === 'examiner');
+    if (spokenTurns.length < 2) {
+      record.assessment = { finalGrade: 'RESULT UNAVAILABLE', summary: 'Not enough spoken transcript was captured to provide a reliable grade estimate.' };
+      renderResult(record);
+      return;
+    }
+
+    content.innerHTML = `<div class="card" style="text-align:center;padding:2.5rem;">
+      <h3>Analysing your speaking performance...</h3>
+      <p style="color:var(--text-muted);margin-top:0.4rem;">Evaluating Trinity GESE Grade 7 (B2) Task Fulfilment across all captured phases.</p>
+    </div>`;
+
+    const transcriptText = spokenTurns.map(t => `[${t.phase.toUpperCase()}] ${t.role.toUpperCase()}: ${t.text}`).join('\n');
+    const prompt = `You are a senior Trinity College London GESE Grade 7 (CEFR B2) examiner.
+Assess the following mock examination transcript honestly and strictly.
+Do NOT invent mistakes or quote sentences the candidate did not say.
+Note explicitly that pronunciation, intonation, and detailed speech fluency CANNOT be reliably assessed from a text transcript alone.
+Return ONLY valid JSON with this exact schema:
+{
+  "finalGrade": "DISTINCTION" | "MERIT" | "PASS" | "FAIL" | "RESULT UNAVAILABLE",
+  "overallReason": "Clear explanation of why this estimated grade fits the evidence.",
+  "b2Position": "Below, around, or above expected CEFR B2 standard with brief reasoning.",
+  "phases": {
+    "topic": { "indicator": "A"|"B"|"C"|"D"|"N/A", "strengths": "", "weaknesses": "", "evidence": "", "improvements": "" },
+    "interactive": { "indicator": "A"|"B"|"C"|"D"|"N/A", "strengths": "", "weaknesses": "", "evidence": "", "improvements": "" },
+    "conversation": { "indicator": "A"|"B"|"C"|"D"|"N/A", "strengths": "", "weaknesses": "", "evidence": "", "improvements": "" }
+  },
+  "taskFulfilment": "Overall Task Fulfilment summary.",
+  "grammarAndVocab": "Assessment of B2 grammar (2nd conditional, passive, used to, relative clauses, modals, connectors) and vocabulary range.",
+  "fluencyAndInteraction": "Assessment of extended answers, spontaneity, questions asked, and turn-taking (noting transcript limitation).",
+  "pronunciationNote": "Pronunciation and detailed speech fluency were not reliably assessed because audio was not analysed post-exam.",
+  "grammarCorrections": [ { "said": "", "better": "", "why": "" } ],
+  "vocabImprovements": [ { "basic": "", "b2Alternative": "" } ],
+  "weakAreas": ["", "", ""],
+  "practicePlan": ["", "", "", "", ""]
+}
+
+TRANSCRIPT:
+${transcriptText}`;
+
+    const apiKey = getApiKey();
+    let lastErr = null;
+    for (const model of CONFIG.ASSESSMENT_MODELS) {
+      try {
+        const res = await fetch(`${CONFIG.REST_BASE}/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error?.message || `HTTP ${res.status} on ${model}`);
+        }
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(rawText);
+        record.assessment = parsed;
+        record.assessmentError = null;
+        record.assessmentModel = model;
+        state.history.unshift(record);
+        saveHistory();
+        renderResult(record);
+        return;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+
+    record.assessmentError = lastErr?.message || 'Assessment request failed.';
+    state.history.unshift(record);
+    saveHistory();
+    renderResult(record);
+    retryBtn.style.display = 'inline-flex';
+  }
+
+  function renderResult(record) {
+    const content = $('result-content');
+    const a = record.assessment;
+
+    if (!a) {
+      content.innerHTML = `<div class="alert alert-err">
+        <strong>Assessment Failed:</strong> ${escapeHtml(record.assessmentError || 'Unknown error.')} Your transcript has been saved so you can retry the assessment without repeating the exam.
+      </div>`;
+      return;
+    }
+
+    const grade = (a.finalGrade || 'RESULT UNAVAILABLE').toUpperCase();
+    const bannerClass = ['DISTINCTION', 'MERIT', 'PASS', 'FAIL'].includes(grade) ? `result-${grade}` : 'result-UNAVAILABLE';
+
+    content.innerHTML = `
+      <div class="result-banner ${bannerClass}">
+        <div style="font-size:0.82rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.9;">
+          TRINITY GESE GRADE 7 — B2 MOCK EXAMINATION
+        </div>
+        <div style="font-size:0.9rem;margin-top:0.35rem;opacity:0.9;">FINAL ESTIMATED GRADE (Unofficial AI Practice Estimate)</div>
+        <div class="result-grade">${escapeHtml(grade)}</div>
+        <p style="max-width:70ch;margin:0.5rem auto 0;font-size:0.94rem;opacity:0.95;">
+          ${escapeHtml(a.overallReason || a.summary || '')}
+        </p>
+      </div>
+
+      <div class="alert alert-info">
+        <strong>Important:</strong> This is an unofficial AI-generated practice estimate, not an official Trinity College London examination result.
+        ${escapeHtml(a.pronunciationNote || 'Pronunciation and detailed speech fluency were not reliably assessed from the transcript alone.')}
+      </div>
+
+      ${a.phases ? `
+      <div class="grid grid-3" style="margin-bottom:1.25rem;">
+        ${['topic', 'interactive', 'conversation'].map(k => {
+          const p = a.phases[k] || {};
+          return `<div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <h3 class="card-title" style="text-transform:capitalize;">${k} Phase</h3>
+              <span class="badge badge-primary">Est. ${escapeHtml(p.indicator || 'N/A')}</span>
+            </div>
+            <p style="font-size:0.85rem;margin-bottom:0.4rem;"><strong>Well done:</strong> ${escapeHtml(p.strengths || '—')}</p>
+            <p style="font-size:0.85rem;margin-bottom:0.4rem;"><strong>Weaknesses:</strong> ${escapeHtml(p.weaknesses || '—')}</p>
+            <p style="font-size:0.85rem;"><strong>Next step:</strong> ${escapeHtml(p.improvements || '—')}</p>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:1.25rem;">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:0.5rem;">Overall Task Fulfilment &amp; B2 Position</h3>
+          <p style="font-size:0.88rem;margin-bottom:0.6rem;">${escapeHtml(a.taskFulfilment || '')}</p>
+          <p style="font-size:0.88rem;"><strong>B2 Standard:</strong> ${escapeHtml(a.b2Position || '')}</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:0.5rem;">Grammar, Vocabulary &amp; Interaction</h3>
+          <p style="font-size:0.88rem;margin-bottom:0.6rem;"><strong>Grammar &amp; Vocab:</strong> ${escapeHtml(a.grammarAndVocab || '')}</p>
+          <p style="font-size:0.88rem;"><strong>Fluency &amp; Interaction:</strong> ${escapeHtml(a.fluencyAndInteraction || '')}</p>
+        </div>
+      </div>
+
+      ${Array.isArray(a.grammarCorrections) && a.grammarCorrections.length ? `
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3 class="card-title" style="margin-bottom:0.75rem;">Grammar Corrections</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>What you said</th><th>Better natural English</th><th>Why</th></tr></thead>
+          <tbody>${a.grammarCorrections.map(c => `<tr><td>${escapeHtml(c.said)}</td><td><strong>${escapeHtml(c.better)}</strong></td><td>${escapeHtml(c.why)}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>` : ''}
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:0.5rem;">Three Priority Areas to Improve</h3>
+          <ol style="padding-left:1.2rem;font-size:0.88rem;display:flex;flex-direction:column;gap:0.35rem;">
+            ${(a.weakAreas || []).map(w => `<li>${escapeHtml(w)}</li>`).join('')}
+          </ol>
+        </div>
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:0.5rem;">Next Practice Plan (5 Exercises)</h3>
+          <ol style="padding-left:1.2rem;font-size:0.88rem;display:flex;flex-direction:column;gap:0.35rem;">
+            ${(a.practicePlan || []).map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+          </ol>
+        </div>
+      </div>` : ''}
+    `;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
+
+  /* =========================================================================
+   * 10. HISTORY & EXPORT
+   * ========================================================================= */
+  function renderHistory() {
+    const list = $('history-list');
+    if (!state.history.length) {
+      list.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No completed mock examinations saved yet.</p>';
+      return;
+    }
+    list.innerHTML = state.history.map((item, idx) => {
+      const g = item.assessment?.finalGrade || 'NO GRADE';
+      return `<div class="history-item">
+        <div>
+          <div style="font-weight:700;">${escapeHtml(item.topicTitle)}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);">${escapeHtml(item.date)} • Duration ${escapeHtml(item.duration)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span class="badge badge-primary">${escapeHtml(g)}</span>
+          <button class="btn btn-secondary btn-sm" data-open-hist="${idx}">Open</button>
+          <button class="btn btn-danger btn-sm" data-del-hist="${idx}">Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    list.querySelectorAll('[data-open-hist]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeResult = state.history[Number(btn.dataset.openHist)];
+        renderResult(state.activeResult);
+        showView('result');
+      });
+    });
+    list.querySelectorAll('[data-del-hist]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.history.splice(Number(btn.dataset.delHist), 1);
+        saveHistory();
+        renderHistory();
+      });
+    });
+  }
+
+  function exportActiveReport() {
+    const r = state.activeResult;
+    if (!r) return;
+    const lines = [
+      'TRINITY GESE GRADE 7 (B2) MOCK EXAMINATION REPORT',
+      `Date: ${r.date}`,
+      `Topic: ${r.topicTitle}`,
+      `Duration: ${r.duration}`,
+      `Final Estimated Grade (Unofficial): ${r.assessment?.finalGrade || 'N/A'}`,
+      `Summary: ${r.assessment?.overallReason || r.assessment?.summary || ''}`,
+      '',
+      '--- TRANSCRIPT ---',
+      ...r.transcript.map(t => `[${t.phase}] ${t.role.toUpperCase()}: ${t.text}`)
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `trinity-gese7-mock-${r.id}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  /* =========================================================================
+   * 11. EVENT LISTENERS & INITIALISATION
+   * ========================================================================= */
+  function init() {
+    loadLocalData();
+
+    // Populate model selector
+    const modelSel = $('setting-model');
+    modelSel.innerHTML = CONFIG.LIVE_MODELS.map(m => `<option value="${m}">${m}</option>`).join('');
+    modelSel.value = state.settings.preferredModel;
+    $('setting-voice').value = state.settings.voice;
+    $('setting-fallback').checked = state.settings.autoFallback;
+    $('setting-captions').checked = state.settings.captions;
+    $('toggle-captions').checked = state.settings.captions;
+    $('saved-key-hint').textContent = maskKeyHint(getApiKey());
+
+    // Populate topic form
+    $('topic-title').value = state.topic.title;
+    $('topic-desc').value = state.topic.desc;
+    $('topic-notes').value = state.topic.notes;
+    $('topic-examples').value = state.topic.examples;
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.view)));
+    document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.nav)));
+    $('btn-dash-start').addEventListener('click', () => showView('exam'));
+
+    // Topic form
+    const saveTopic = () => {
+      state.topic = {
+        title: $('topic-title').value.trim(),
+        desc: $('topic-desc').value.trim(),
+        notes: $('topic-notes').value.trim(),
+        examples: $('topic-examples').value.trim()
+      };
+      localStorage.setItem(CONFIG.STORAGE_KEYS.TOPIC, JSON.stringify(state.topic));
+      const msg = $('topic-save-msg');
+      msg.style.display = 'block';
+      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+    };
+    $('topic-form').addEventListener('submit', (e) => { e.preventDefault(); saveTopic(); });
+    $('btn-topic-to-exam').addEventListener('click', () => { saveTopic(); showView('exam'); });
+    $('btn-topic-clear').addEventListener('click', () => {
+      state.topic = { title: '', desc: '', notes: '', examples: '' };
+      localStorage.removeItem(CONFIG.STORAGE_KEYS.TOPIC);
+      $('topic-title').value = ''; $('topic-desc').value = ''; $('topic-notes').value = ''; $('topic-examples').value = '';
+    });
+
+    // Settings form
+    $('settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const enteredKey = $('setting-api-key').value.trim();
+      if (enteredKey) {
+        localStorage.setItem(CONFIG.STORAGE_KEYS.API_KEY, enteredKey);
+        $('setting-api-key').value = '';
+      }
+      state.settings = {
+        preferredModel: $('setting-model').value,
+        voice: $('setting-voice').value,
+        autoFallback: $('setting-fallback').checked,
+        captions: $('setting-captions').checked
+      };
+      localStorage.setItem(CONFIG.STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      $('toggle-captions').checked = state.settings.captions;
+      $('saved-key-hint').textContent = maskKeyHint(getApiKey());
+      $('settings-feedback').innerHTML = '<div class="alert alert-ok">Settings saved locally.</div>';
+      updateDashboard();
+    });
+
+    $('btn-clear-key').addEventListener('click', () => {
+      localStorage.removeItem(CONFIG.STORAGE_KEYS.API_KEY);
+      $('setting-api-key').value = '';
+      $('saved-key-hint').textContent = maskKeyHint('');
+      $('settings-feedback').innerHTML = '<div class="alert alert-info">Saved API key cleared from this browser.</div>';
+      updateDashboard();
+    });
+
+    $('btn-reset-settings').addEventListener('click', () => {
+      localStorage.removeItem(CONFIG.STORAGE_KEYS.API_KEY);
+      localStorage.removeItem(CONFIG.STORAGE_KEYS.SETTINGS);
+      state.settings = { preferredModel: CONFIG.LIVE_MODELS[0], voice: 'Puck', autoFallback: true, captions: true };
+      $('setting-model').value = state.settings.preferredModel;
+      $('setting-voice').value = state.settings.voice;
+      $('setting-fallback').checked = true;
+      $('setting-captions').checked = true;
+      $('saved-key-hint').textContent = maskKeyHint('');
+      $('settings-feedback').innerHTML = '<div class="alert alert-info">All settings reset to defaults.</div>';
+      updateDashboard();
+    });
+
+    $('btn-test-conn').addEventListener('click', async () => {
+      const fb = $('settings-feedback');
+      const key = $('setting-api-key').value.trim() || getApiKey();
+      if (!key) { fb.innerHTML = '<div class="alert alert-err">Please enter an API key first.</div>'; return; }
+      fb.innerHTML = '<div class="alert alert-info">Testing connection to Google Gemini API...</div>';
+      try {
+        const res = await fetch(`${CONFIG.REST_BASE}?key=${encodeURIComponent(key)}`);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error?.message || `HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const count = Array.isArray(data.models) ? data.models.length : 0;
+        fb.innerHTML = `<div class="alert alert-ok"><strong>Connection Successful!</strong> Authenticated with Google Gemini API (${count} models accessible on your key).</div>`;
+      } catch (err) {
+        fb.innerHTML = `<div class="alert alert-err"><strong>Connection Failed:</strong> ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    // Exam controls
+    $('btn-exam-start').addEventListener('click', startExam);
+    $('btn-exam-pause').addEventListener('click', pauseExam);
+    $('btn-exam-resume').addEventListener('click', resumeExam);
+    $('btn-exam-reconnect').addEventListener('click', retryConnection);
+    $('btn-exam-end').addEventListener('click', () => endExam(false));
+    $('toggle-captions').addEventListener('change', (e) => {
+      state.settings.captions = e.target.checked;
+      localStorage.setItem(CONFIG.STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      rerenderTranscript();
+    });
+
+    // Result & History
+    $('btn-result-retry').addEventListener('click', () => { if (state.activeResult) runAssessment(state.activeResult); });
+    $('btn-result-export').addEventListener('click', exportActiveReport);
+    $('btn-history-clear-all').addEventListener('click', () => {
+      state.history = [];
+      saveHistory();
+      renderHistory();
+    });
+
+    updateDashboard();
+    updatePhaseUI();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
