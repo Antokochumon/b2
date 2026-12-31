@@ -6,7 +6,7 @@
   <title>Trinity GESE Grade 7 (B2) AI Speaking Examiner</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f2f5fa;
       --surface: #ffffff;
       --surface-alt: #eef2f6;
       --border: #d8dee6;
@@ -20,8 +20,16 @@
       --warn-soft: #fef3c7;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
-      --radius: 14px;
-      --shadow: 0 4px 18px rgba(24, 34, 48, 0.06);
+      --radius: 18px;
+      --shadow-sm: 0 4px 14px rgba(24, 34, 48, 0.04);
+      --shadow-md: 0 12px 32px rgba(24, 34, 48, 0.07);
+      --shadow-lg: 0 24px 48px rgba(24, 34, 48, 0.10);
+      --gradient-brand: linear-gradient(135deg, #1b2f5b 0%, #2a4a7f 100%);
+      --gradient-accent: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      --gradient-warn: linear-gradient(135deg, #b45309 0%, #d97706 100%);
+      --gradient-danger: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+      --transition-fast: 0.16s ease;
+      --transition-base: 0.24s ease;
     }
 
     * { box-sizing: border-box; }
@@ -31,56 +39,86 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
+    /* ----- Scrollbar ----- */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--surface-alt); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* ----- Top Bar ----- */
     header.topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.25rem;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(216, 222, 230, 0.6);
+      padding: 0.7rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(24, 34, 48, 0.03);
     }
-    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand { display: flex; align-items: center; gap: 0.8rem; }
     .brand-mark {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 0.95rem;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--gradient-brand);
+      color: #fff;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 1rem;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(27, 47, 91, 0.25);
+      letter-spacing: -0.02em;
     }
-    .brand-title { font-weight: 700; font-size: 1rem; line-height: 1.2; }
-    .brand-sub { font-size: 0.76rem; color: var(--text-muted); }
+    .brand-title { font-weight: 700; font-size: 1.02rem; line-height: 1.25; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
 
-    nav.top-nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    nav.top-nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
     .nav-btn {
-      border: 1px solid transparent; background: transparent; color: var(--text-muted);
-      padding: 0.5rem 0.85rem; border-radius: 9px; font-weight: 600; font-size: 0.86rem;
-      cursor: pointer; transition: 0.15s ease;
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 0.55rem 0.95rem; border-radius: 10px;
+      font-weight: 600; font-size: 0.84rem;
+      cursor: pointer; transition: var(--transition-fast);
+      white-space: nowrap;
     }
     .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
-    .nav-btn.active { background: var(--primary); color: #fff; }
+    .nav-btn.active {
+      background: var(--gradient-brand);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(27, 47, 91, 0.25);
+    }
 
-    main.container { max-width: 1120px; margin: 0 auto; padding: 1.25rem; }
-    .view { display: none; }
+    /* ----- Main Container ----- */
+    main.container { max-width: 1160px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+    .view { display: none; animation: fadeSlide 0.28s ease; }
     .view.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
+    /* ----- Cards ----- */
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(216, 222, 230, 0.7);
       border-radius: var(--radius);
-      padding: 1.25rem;
-      box-shadow: var(--shadow);
-      margin-bottom: 1rem;
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.15rem;
+      transition: box-shadow var(--transition-base);
     }
-    .card h2 { margin: 0 0 0.5rem; font-size: 1.2rem; }
-    .card h3 { margin: 0 0 0.5rem; font-size: 1rem; }
-    .muted { color: var(--text-muted); font-size: 0.9rem; }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card h2 { margin: 0 0 0.6rem; font-size: 1.22rem; letter-spacing: -0.015em; }
+    .card h3 { margin: 0 0 0.55rem; font-size: 1.02rem; letter-spacing: -0.01em; }
+    .muted { color: var(--text-muted); font-size: 0.88rem; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -88,145 +126,328 @@
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
+    /* ----- Buttons ----- */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      padding: 0.65rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
-      cursor: pointer; transition: 0.15s ease;
+      padding: 0.65rem 1.05rem; border-radius: 12px;
+      font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; transition: var(--transition-fast);
+      white-space: nowrap;
+      line-height: 1.3;
     }
-    .btn:hover:not(:disabled) { background: var(--surface-alt); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-secondary { background: var(--surface-alt); }
-    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .btn-danger:hover:not(:disabled) { background: #991b1b; }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--gradient-brand);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 4px 12px rgba(27, 47, 91, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #142447 0%, #1b2f5b 100%);
+      box-shadow: 0 6px 16px rgba(27, 47, 91, 0.3);
+    }
+    .btn-secondary { background: var(--surface-alt); border-color: transparent; }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-danger {
+      background: var(--gradient-danger);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: linear-gradient(135deg, #991b1b 0%, #b91c1c 100%);
+    }
 
-    label.field-label { display: block; font-size: 0.84rem; font-weight: 600; margin: 0.75rem 0 0.3rem; }
+    /* ----- Form Elements ----- */
+    label.field-label { display: block; font-size: 0.82rem; font-weight: 600; margin: 0.75rem 0 0.35rem; color: var(--text); }
     input[type="text"], input[type="password"], textarea, select {
-      width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--border);
-      border-radius: 10px; font: inherit; font-size: 0.92rem; background: #fff; color: var(--text);
+      width: 100%; padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font: inherit; font-size: 0.9rem;
+      background: #fff; color: var(--text);
+      transition: var(--transition-fast);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 47, 91, 0.12);
     }
     textarea { min-height: 90px; resize: vertical; }
 
+    /* ----- Badges ----- */
     .badge {
       display: inline-flex; align-items: center; gap: 0.35rem;
-      padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-      background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--surface-alt); color: var(--text-muted);
+      border: 1px solid rgba(216, 222, 230, 0.8);
+      letter-spacing: 0.01em;
     }
     .badge-ok { background: var(--accent-soft); color: var(--accent); border-color: rgba(15,118,110,0.25); }
     .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(180,83,9,0.25); }
     .badge-err { background: var(--danger-soft); color: var(--danger); border-color: rgba(185,28,28,0.25); }
 
+    /* ----- Alerts ----- */
     .alert {
-      padding: 0.8rem 1rem; border-radius: 10px; font-size: 0.88rem; margin: 0.75rem 0;
-      border: 1px solid var(--border); background: var(--surface-alt);
+      padding: 0.9rem 1.1rem; border-radius: 14px;
+      font-size: 0.86rem; margin: 0.75rem 0;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      line-height: 1.55;
     }
     .alert-warn { background: var(--warn-soft); border-color: #fcd34d; color: #78350f; }
     .alert-err { background: var(--danger-soft); border-color: #fca5a5; color: #7f1d1d; }
     .alert-ok { background: var(--accent-soft); border-color: #99f6e4; color: #134e4a; }
 
-    /* Exam Room */
-    .exam-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1rem; align-items: start; }
+    /* ----- Exam Room ----- */
+    .exam-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.1rem; align-items: start; }
     @media (max-width: 960px) { .exam-layout { grid-template-columns: 1fr; } }
 
-    .examiner-stage { text-align: center; padding: 1.5rem 1.25rem; }
-    .phase-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 1.1rem; }
-    .phase-pill {
-      padding: 0.45rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-      background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border);
+    .examiner-stage {
+      text-align: center; padding: 1.75rem 1.5rem 1.5rem;
+      background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
     }
-    .phase-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .phase-pill.done { background: var(--accent-soft); color: var(--accent); border-color: rgba(15,118,110,0.25); }
+    .phase-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1.25rem; }
+    .phase-pill {
+      padding: 0.55rem 0.5rem; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700;
+      background: var(--surface-alt); color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: var(--transition-fast);
+      letter-spacing: 0.01em;
+    }
+    .phase-pill.active {
+      background: var(--gradient-brand);
+      color: #fff; border-color: transparent;
+      box-shadow: 0 4px 12px rgba(27, 47, 91, 0.2);
+    }
+    .phase-pill.done {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(15,118,110,0.25);
+    }
 
     .avatar-ring {
-      width: 112px; height: 112px; margin: 0 auto 0.75rem; border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), #334e85);
-      color: #fff; display: grid; place-items: center; font-size: 2.2rem; font-weight: 800;
-      box-shadow: 0 0 0 6px rgba(27,47,91,0.1);
-      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      width: 118px; height: 118px; margin: 0 auto 0.85rem;
+      border-radius: 50%;
+      background: var(--gradient-brand);
+      color: #fff; display: grid; place-items: center;
+      font-size: 2.1rem; font-weight: 800;
+      box-shadow: 0 0 0 6px rgba(27,47,91,0.08), 0 8px 24px rgba(27,47,91,0.15);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+      letter-spacing: -0.02em;
     }
     .avatar-ring.speaking {
-      box-shadow: 0 0 0 12px rgba(15,118,110,0.22), 0 0 0 4px rgba(15,118,110,0.5);
-      transform: scale(1.03);
+      box-shadow: 0 0 0 10px rgba(15,118,110,0.18), 0 0 0 4px rgba(15,118,110,0.5), 0 8px 28px rgba(15,118,110,0.25);
+      transform: scale(1.04);
     }
     .status-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.45rem; }
 
-    /* Microphone Diagnostic Bar */
+    /* ----- Microphone Diagnostic Bar ----- */
     .mic-meter-wrap {
-      margin: 0.85rem auto 0;
-      max-width: 340px;
+      margin: 0.9rem auto 0;
+      max-width: 320px;
       text-align: left;
     }
     .mic-meter-header {
       display: flex; justify-content: space-between;
-      font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.25rem; font-weight: 600;
+      font-size: 0.74rem; color: var(--text-muted);
+      margin-bottom: 0.3rem; font-weight: 600;
     }
     .mic-meter-track {
       width: 100%; height: 10px; border-radius: 999px;
-      background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
     }
     .mic-meter-fill {
       height: 100%; width: 0%; border-radius: 999px;
-      background: linear-gradient(90deg, #0f766e, #14b8a6);
+      background: var(--gradient-accent);
       transition: width 0.08s linear;
     }
 
     .timer-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin: 1.15rem 0;
     }
     .timer-box {
-      background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 0.65rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 0.8rem;
+      transition: var(--transition-fast);
     }
-    .timer-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
-    .timer-value { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .timer-label {
+      font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted);
+      font-weight: 700;
+    }
+    .timer-value {
+      font-size: 1.8rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
 
     canvas#waveform {
-      width: 100%; height: 76px; background: var(--surface-alt);
-      border: 1px solid var(--border); border-radius: 10px; display: block; margin-bottom: 1rem;
+      width: 100%; height: 78px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: block; margin-bottom: 1.15rem;
     }
-    .exam-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+    .exam-controls {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem;
+    }
 
-    /* Transcript */
+    /* ----- Transcript ----- */
     .transcript-panel {
-      display: flex; flex-direction: column; height: 520px; padding: 0; overflow: hidden;
+      display: flex; flex-direction: column;
+      height: 540px; padding: 0; overflow: hidden;
+      border-radius: var(--radius);
     }
     .transcript-header {
-      padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
+      background: rgba(238, 242, 246, 0.4);
     }
-    .transcript-body { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
-    .msg { max-width: 92%; padding: 0.65rem 0.85rem; border-radius: 10px; font-size: 0.88rem; }
-    .msg-examiner { align-self: flex-start; background: var(--surface-alt); border: 1px solid var(--border); }
-    .msg-candidate { align-self: flex-end; background: rgba(27,47,91,0.1); border: 1px solid rgba(27,47,91,0.18); }
-    .msg-system { align-self: center; font-size: 0.76rem; color: var(--text-muted); background: transparent; padding: 0.25rem 0.5rem; text-align: center; }
-    .msg-meta { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .transcript-body {
+      flex: 1; overflow-y: auto; padding: 1.1rem;
+      display: flex; flex-direction: column; gap: 0.8rem;
+    }
+    .msg {
+      max-width: 92%; padding: 0.7rem 0.95rem;
+      border-radius: 14px; font-size: 0.86rem;
+      line-height: 1.5;
+      animation: msgIn 0.22s ease;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-examiner {
+      align-self: flex-start;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-candidate {
+      align-self: flex-end;
+      background: rgba(27,47,91,0.09);
+      border: 1px solid rgba(27,47,91,0.16);
+      border-bottom-right-radius: 4px;
+    }
+    .msg-system {
+      align-self: center; font-size: 0.74rem;
+      color: var(--text-muted); background: transparent;
+      padding: 0.25rem 0.5rem; text-align: center;
+    }
+    .msg-meta {
+      font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
     .msg-live { border-style: dashed; opacity: 0.92; }
 
-    /* Assessment Result */
+    /* ----- Assessment Result ----- */
     .grade-banner {
-      text-align: center; padding: 1.75rem 1rem; border-radius: var(--radius);
-      background: linear-gradient(135deg, var(--primary), #243b6b); color: #fff; margin-bottom: 1rem;
+      text-align: center; padding: 2rem 1.25rem;
+      border-radius: var(--radius);
+      background: var(--gradient-brand);
+      color: #fff; margin-bottom: 1.15rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
     }
-    .grade-banner .grade-kicker { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
-    .grade-banner .grade-outcome { font-size: 2.3rem; font-weight: 900; letter-spacing: 0.04em; margin: 0.25rem 0; }
+    .grade-banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .grade-banner .grade-kicker {
+      font-size: 0.76rem; text-transform: uppercase;
+      letter-spacing: 0.09em; opacity: 0.82;
+      font-weight: 700;
+    }
+    .grade-banner .grade-outcome {
+      font-size: 2.5rem; font-weight: 900;
+      letter-spacing: 0.03em; margin: 0.3rem 0;
+      line-height: 1.15;
+    }
     .history-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-      padding: 0.85rem; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.6rem;
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 0.65rem;
+      transition: var(--transition-fast);
+      background: #fff;
+    }
+    .history-item:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
     }
 
-    @media (max-width: 640px) {
-      header.topbar { padding: 0.75rem 0.9rem; flex-direction: column; align-items: flex-start; }
-      nav.top-nav { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 0.2rem; }
-      .nav-btn { white-space: nowrap; padding: 0.5rem 0.75rem; font-size: 0.84rem; }
-      main.container { padding: 1rem 0.85rem 2rem; }
-      .examiner-stage { padding: 1.25rem 1rem; }
-      .avatar-ring { width: 92px; height: 92px; font-size: 1.8rem; }
-      .timer-value { font-size: 1.45rem; }
-      .exam-controls .btn { flex: 1 1 calc(50% - 0.35rem); min-height: 44px; }
-      .transcript-panel { height: 380px; }
-      .phase-pill { font-size: 0.7rem; padding: 0.38rem 0.35rem; }
+    /* ----- Responsive ----- */
+    @media (max-width: 720px) {
+      header.topbar {
+        padding: 0.75rem 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+      }
+      nav.top-nav {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 0.25rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      .nav-btn {
+        white-space: nowrap;
+        padding: 0.5rem 0.8rem;
+        font-size: 0.8rem;
+      }
+      main.container { padding: 1rem 0.9rem 2.5rem; }
+      .examiner-stage { padding: 1.25rem 1rem 1.15rem; }
+      .avatar-ring { width: 96px; height: 96px; font-size: 1.75rem; }
+      .timer-value { font-size: 1.5rem; }
+      .timer-box { padding: 0.6rem 0.65rem; }
+      .exam-controls .btn {
+        flex: 1 1 calc(50% - 0.3rem);
+        min-height: 44px;
+        font-size: 0.84rem;
+      }
+      .transcript-panel { height: 400px; }
+      .phase-pill { font-size: 0.68rem; padding: 0.4rem 0.25rem; }
+      .card { padding: 1.15rem 1.1rem; }
+      .grade-banner { padding: 1.5rem 1rem; }
+      .grade-banner .grade-outcome { font-size: 1.9rem; }
+    }
+
+    @media (max-width: 420px) {
+      .brand-mark { width: 36px; height: 36px; font-size: 0.85rem; }
+      .brand-title { font-size: 0.94rem; }
+      .brand-sub { font-size: 0.68rem; }
+      .timer-value { font-size: 1.3rem; }
+      .avatar-ring { width: 82px; height: 82px; font-size: 1.5rem; }
+      .msg { max-width: 96%; font-size: 0.82rem; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
     }
   </style>
 </head>
@@ -255,11 +476,23 @@
       <div class="card">
         <h2>Trinity GESE Grade 7 — B2 Mock Examination</h2>
         <p class="muted">A real-time, voice-only speaking and listening examination powered by the Google Gemini Live API. All settings and practice history stay locally in your browser.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.1rem;">
           <button class="btn btn-primary" data-go="exam">Start New Mock Exam</button>
           <button class="btn btn-secondary" data-go="topic">Prepare Topic</button>
           <button class="btn btn-secondary" data-go="settings">API Settings</button>
           <button class="btn btn-secondary" data-go="history">Practice History</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem;">
+        <h3>20 Full Mock Examination Sets</h3>
+        <p class="muted">Each set contains a distinct unseen interactive situation and a different pair of official Grade 7 conversation subject areas. Your prepared topic remains candidate-selected, as in the real examination.</p>
+        <label class="field-label" for="mock-set-select">Choose your mock examination</label>
+        <select id="mock-set-select" style="width:100%;"></select>
+        <p id="mock-set-description" class="muted" style="margin:.65rem 0 0;"></p>
+        <div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.9rem;">
+          <button class="btn btn-primary" data-go="exam">Start Selected Mock</button>
+          <button class="btn btn-secondary" data-go="topic">Prepare Your Topic</button>
         </div>
       </div>
 
@@ -297,7 +530,7 @@
         <label class="field-label" for="topic-examples">Important Experiences or Examples</label>
         <textarea id="topic-examples" placeholder="Specific memories, stories or comparisons you want to discuss..."></textarea>
 
-        <div style="display:flex; gap:0.6rem; margin-top:1rem; flex-wrap:wrap;">
+        <div style="display:flex; gap:0.65rem; margin-top:1.1rem; flex-wrap:wrap;">
           <button class="btn btn-primary" id="btn-save-topic">Save Topic Notes</button>
           <button class="btn btn-secondary" data-go="exam">Go to Exam Room</button>
         </div>
@@ -316,10 +549,11 @@
           </div>
 
           <div class="avatar-ring" id="examiner-avatar" aria-label="Examiner Avatar">EX</div>
-          <div style="font-weight:700; font-size:1.05rem;">Trinity GESE Grade 7 Examiner</div>
+          <div style="font-weight:700; font-size:1.08rem; letter-spacing:-0.01em;">Trinity GESE Grade 7 Examiner</div>
           <div class="muted" id="current-phase-label" style="font-size:0.86rem;">Ready to begin</div>
+          <div class="badge" id="current-mock-label" style="margin:.5rem auto;">Mock 01 — Hotel booking problem</div>
 
-          <div class="status-strip" style="margin-top:0.85rem;">
+          <div class="status-strip" style="margin-top:0.9rem;">
             <span class="badge" id="status-state">Ready</span>
             <span class="badge" id="status-conn">Disconnected</span>
             <span class="badge" id="status-mic">Mic: Off</span>
@@ -346,7 +580,7 @@
             </div>
           </div>
 
-          <canvas id="waveform" width="600" height="76" aria-label="Real-time audio waveform"></canvas>
+          <canvas id="waveform" width="600" height="78" aria-label="Real-time audio waveform"></canvas>
 
           <div class="exam-controls">
             <button class="btn btn-secondary" id="btn-mic-test">Test Microphone</button>
@@ -357,7 +591,7 @@
             <button class="btn btn-danger" id="btn-exam-end" disabled>End Examination</button>
           </div>
 
-          <div id="exam-error" class="alert alert-err" style="display:none; text-align:left; margin-top:1rem;"></div>
+          <div id="exam-error" class="alert alert-err" style="display:none; text-align:left; margin-top:1.1rem;"></div>
         </div>
 
         <div class="card transcript-panel">
@@ -372,11 +606,11 @@
       </div>
 
       <!-- POST-EXAM ASSESSMENT -->
-      <div id="assessment-container" style="display:none; margin-top:1rem;">
+      <div id="assessment-container" style="display:none; margin-top:1.15rem;">
         <div class="card">
           <div id="assessment-status" class="muted"></div>
           <div id="assessment-content"></div>
-          <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1rem;">
+          <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:1.1rem;">
             <button class="btn btn-primary" id="btn-retry-assessment" style="display:none;">Retry Assessment</button>
             <button class="btn btn-secondary" id="btn-export-current" style="display:none;">Export Transcript &amp; Report (.txt)</button>
           </div>
@@ -387,12 +621,12 @@
     <!-- HISTORY -->
     <section id="view-history" class="view">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
           <h2 style="margin:0;">Practice History</h2>
           <button class="btn btn-danger" id="btn-clear-history">Delete All History</button>
         </div>
         <p class="muted">Stored locally in your browser only. Audio recordings are never saved.</p>
-        <div id="history-list" style="margin-top:1rem;"></div>
+        <div id="history-list" style="margin-top:1.1rem;"></div>
       </div>
       <div id="history-detail" class="card" style="display:none;"></div>
     </section>
@@ -407,9 +641,9 @@
 
         <label class="field-label" for="api-key-input">Gemini API Key</label>
         <input type="password" id="api-key-input" placeholder="Paste your Gemini API key here" autocomplete="off" />
-        <div id="api-key-status" class="muted" style="font-size:0.82rem; margin-top:0.25rem;"></div>
+        <div id="api-key-status" class="muted" style="font-size:0.8rem; margin-top:0.3rem;"></div>
 
-        <div class="grid-2" style="margin-top:0.5rem;">
+        <div class="grid-2" style="margin-top:0.6rem;">
           <div>
             <label class="field-label" for="model-select">Preferred Gemini Live Model</label>
             <select id="model-select">
@@ -430,12 +664,12 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.9rem;">
+        <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:1rem;">
           <label><input type="checkbox" id="chk-fallback" checked /> Enable automatic model fallback if preferred model is unavailable</label>
           <label><input type="checkbox" id="chk-captions" checked /> Show live captions &amp; transcript during examination</label>
         </div>
 
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1.1rem;">
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:1.15rem;">
           <button class="btn btn-primary" id="btn-save-settings">Save Settings</button>
           <button class="btn btn-secondary" id="btn-test-api">Test API Connection</button>
           <button class="btn btn-danger" id="btn-clear-key">Clear Saved API Key</button>
@@ -448,10 +682,11 @@
     <section id="view-instructions" class="view">
       <div class="card">
         <h2>How to Use &amp; Deploy</h2>
-        <ol class="muted" style="line-height:1.8;">
+        <ol class="muted" style="line-height:1.9;">
           <li><strong>Enter your API Key:</strong> Open <em>API Settings</em>, paste your Gemini API key, click <em>Save Settings</em>, and click <em>Test API Connection</em>.</li>
           <li><strong>Prepare your Topic:</strong> Open <em>Topic Prep</em> and enter your topic title and brief notes.</li>
-          <li><strong>Allow Microphone Access:</strong> Open this site over HTTPS (GitHub Pages is supported), click <em>Test Microphone</em> and speak to confirm the meter moves, then start the exam. Use headphones to reduce echo.</li>
+          <li><strong>Choose a Mock Set:</strong> Select one of the 20 original practice sets on the Dashboard. Each set has a different interactive situation and two Grade 7 conversation subjects.</li>
+          <li><strong>Allow Microphone Access:</strong> Open this site over HTTPS (GitHub Pages is supported), click <em>Test Microphone</em> and speak to confirm the meter moves, then start the exam. Use wired or Bluetooth headphones and keep speaker output low to prevent examiner speech leaking into your microphone.</li>
           <li><strong>Deploy to GitHub Pages:</strong> Create a GitHub repository, upload this single <code>index.html</code> file (never include your API key inside the code), go to <em>Settings → Pages</em>, select the <code>main</code> branch, and save.</li>
         </ol>
         <h3>Official Grade 7 Subject Areas (Phase 3)</h3>
@@ -466,9 +701,6 @@
 
     // Configurable model list (edit here if Google releases new model IDs)
     const CONFIG = {
-      // BidiGenerateContent-compatible conversational audio models.
-      // Availability is project/region/tier dependent; fallback is attempted only
-      // after the selected model returns a real setup error.
       LIVE_MODELS: [
         'gemini-4-live',
         'gemini-3.8-live',
@@ -476,8 +708,7 @@
       ],
       ASSESSMENT_MODELS: [
         'gemini-3.5-flash-lite',
-        'gemini-2.5-flash',
-        'gemini-2.0-flash'
+        'gemini-3.8-flash'
       ],
       LIVE_WS_BASE: 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',
       REST_BASE: 'https://generativelanguage.googleapis.com/v1beta',
@@ -496,6 +727,29 @@
       ]
     };
 
+    const MOCK_SETS = [
+      {id:1,title:'Hotel booking problem',description:'Resolve a reservation that cannot be found at check-in.',task:'You arrive at a hotel for a holiday, but the receptionist cannot find your booking. Find out what happened and agree a practical solution.',facts:'The booking was made through a travel website. The surname is spelt correctly, but the dates were entered one day later than intended. The hotel is full tonight. A partner hotel 10 minutes away has one room available; the hotel can pay the taxi and correct the original booking for tomorrow.',subjects:['Village and city life','National customs']},
+      {id:2,title:'College course timetable',description:'Negotiate a timetable that clashes with work commitments.',task:'You have enrolled on an evening college course, but the timetable has changed and now clashes with your work shifts. Speak to the course administrator and find an arrangement.',facts:'The class moved from Wednesday to Monday. There is another group on Thursday, but it is nearly full. Recorded lessons are available, but attendance is required twice a month. The administrator can request a transfer.',subjects:['Education','Early memories']},
+      {id:3,title:'Faulty household appliance',description:'Explain a fault and seek a fair repair or replacement.',task:'A washing machine you bought recently has stopped working. Contact the shop and find out how they can resolve the problem.',facts:'The machine was bought six weeks ago and is still under warranty. The shop needs proof of purchase and a short video of the fault. A technician can visit on Friday; a replacement may take up to five working days.',subjects:['National and local produce and products','Village and city life']},
+      {id:4,title:'Community recycling project',description:'Plan a local recycling initiative with limited resources.',task:'Your neighbourhood group wants to reduce waste, but residents are not participating. Discuss the problem and agree what the group should do next.',facts:'The council can provide two extra recycling bins and posters. A community hall is free on Saturday mornings. Some residents are confused about what can be recycled; volunteers are available but only for two hours.',subjects:['Pollution and recycling','National customs']},
+      {id:5,title:'Delayed train journey',description:'Find information and arrange an alternative after a cancellation.',task:'Your train has been cancelled and you need to reach an important appointment. Speak to station staff and find a suitable alternative.',facts:'The next direct train is in 90 minutes. A connecting service leaves in 20 minutes and arrives 15 minutes later than planned. Your ticket is valid on either route. A replacement bus is available but takes longer.',subjects:['Village and city life','Education']},
+      {id:6,title:'Planning a family celebration',description:'Agree a venue and arrangements while balancing different preferences.',task:'Your family is organising a celebration. People disagree about the location, budget and food. Discuss the options and help reach a decision.',facts:'The preferred restaurant is expensive and has limited parking. A community venue is cheaper and allows outside catering. Two relatives need step-free access; the date is flexible by one week.',subjects:['National customs','National and local produce and products']},
+      {id:7,title:'Neighbourhood noise complaint',description:'Resolve a disagreement politely with a neighbour.',task:'A neighbour regularly makes noise late at night. You want to solve the problem without damaging the relationship. Discuss what has happened and agree a way forward.',facts:'The neighbour works late shifts and did not realise the noise travelled. They can use headphones after 10 pm and move a television away from the shared wall. The building manager can mediate if needed.',subjects:['Village and city life','Early memories']},
+      {id:8,title:'Choosing a holiday destination',description:'Compare options and clarify practical travel details.',task:'You and a travel adviser are planning a short holiday. You have a limited budget and different preferences. Ask questions and decide which option is most suitable.',facts:'Coastal option costs £420 with breakfast but has limited public transport. City option costs £360 near the station but no meals are included. Both are refundable for 48 hours; flights are at different times.',subjects:['National customs','Village and city life']},
+      {id:9,title:'Workplace training opportunity',description:'Discuss training that could improve performance and career prospects.',task:'Your manager has offered you a training course, but you are unsure whether it fits your responsibilities and schedule. Find out more and decide what to do.',facts:'The course lasts six weeks, two evenings per week. The employer will pay the fee but not travel costs. A later online version may be available. Completion could support an application for a senior role.',subjects:['Education','National and local produce and products']},
+      {id:10,title:'Local park improvement',description:'Prioritise improvements and involve local residents.',task:'The local council has a small budget to improve a park. Discuss residents’ needs and agree which improvements should happen first.',facts:'Residents requested better lighting, more benches and a children’s play area. The budget can cover two items this year. A local business may donate materials, and a consultation meeting is planned.',subjects:['Pollution and recycling','Village and city life']},
+      {id:11,title:'Missing online grocery delivery',description:'Investigate missing items and arrange compensation.',task:'Your online grocery delivery has arrived with several items missing and one damaged product. Contact customer service and resolve the issue.',facts:'The driver marked the order complete. The missing items are essential for dinner tonight. A replacement delivery can arrive in two hours, or a refund can be issued immediately. A photo is required for the damaged item.',subjects:['National and local produce and products','Early memories']},
+      {id:12,title:'School trip arrangements',description:'Discuss safety, cost and accessibility for a planned trip.',task:'You are helping organise a school trip. Parents have concerns about the cost and safety. Ask the organiser questions and suggest practical arrangements.',facts:'The proposed museum is 40 miles away. Coach travel is £18 per pupil. The venue offers free entry for support staff and has accessible facilities. A nearer museum is cheaper but has fewer activities.',subjects:['Education','National customs']},
+      {id:13,title:'Healthier workplace meals',description:'Suggest realistic changes to food options at work.',task:'Your workplace canteen mostly sells fast food. Staff want healthier choices without increasing prices. Discuss possible changes with the catering manager.',facts:'The manager can introduce two new dishes each week. Fresh local produce is available seasonally. Kitchen staff are limited, and a staff survey could identify popular options.',subjects:['National and local produce and products','Pollution and recycling']},
+      {id:14,title:'Lost property at a leisure centre',description:'Explain what was lost and explore recovery options.',task:'You left a bag at a leisure centre. It contains important personal items. Speak to reception and find out what can be done.',facts:'A bag matching the description was handed in, but staff need you to identify two items inside. The centre closes in 30 minutes. Collection tomorrow is possible with photo identification.',subjects:['Early memories','Village and city life']},
+      {id:15,title:'Volunteering commitment',description:'Find a volunteer role that fits around existing responsibilities.',task:'You would like to volunteer locally, but you have limited free time. Speak to a volunteer coordinator and find a suitable role.',facts:'The food bank needs help on Saturday mornings. A befriending service offers flexible online calls. Training is required for both roles; travel expenses can be reimbursed for the food bank.',subjects:['National customs','Education']},
+      {id:16,title:'Reducing household energy use',description:'Compare practical energy-saving options and costs.',task:'Your household energy bills have increased. Discuss possible changes with an energy adviser and decide which steps are realistic.',facts:'A smart meter is free. Draught-proofing costs about £35. A new boiler is expensive and not immediately necessary. The adviser can provide a home energy check next month.',subjects:['Pollution and recycling','National and local produce and products']},
+      {id:17,title:'Changing a medical appointment',description:'Rearrange an appointment and explain scheduling difficulties.',task:'You cannot attend an appointment at the scheduled time because of work. Contact the reception desk and arrange an alternative.',facts:'The original appointment is Tuesday at 9 am. The next routine appointment is in three weeks, but a cancellation list is available. A telephone appointment may be possible if clinically appropriate.',subjects:['Education','Early memories']},
+      {id:18,title:'Buying a locally made product',description:'Ask about quality, price, delivery and sustainability.',task:'You are interested in buying a locally made product as a gift, but need more information before deciding. Speak to the seller.',facts:'The handmade item costs £48 and is produced locally. A cheaper imported version costs £29. The local maker offers repair service and gift wrapping but needs seven days for delivery.',subjects:['National and local produce and products','National customs']},
+      {id:19,title:'Moving to a new neighbourhood',description:'Gather information before deciding whether to move.',task:'You are considering moving to a different neighbourhood. Speak to a local resident or housing adviser and find out about everyday life there.',facts:'The area has good schools and parks but limited evening buses. Rent is slightly higher than your current area. A new bus route is being considered but has not been confirmed.',subjects:['Village and city life','Pollution and recycling']},
+      {id:20,title:'Organising a cultural event',description:'Plan an event that welcomes people from different backgrounds.',task:'A community centre wants to organise a cultural event, but needs ideas and volunteers. Discuss the plan and agree practical next steps.',facts:'The centre is available on a Sunday afternoon. The budget is £300. Local groups can provide music or food, but organisers must consider allergies, accessibility and noise restrictions.',subjects:['National customs','Early memories']}
+    ];
+
     const $ = (id) => document.getElementById(id);
 
     const state = {
@@ -507,12 +761,13 @@
         captions: true
       },
       topic: { title: '', desc: '', points: '', examples: '' },
+      selectedMockId: 1,
       history: [],
       exam: {
         running: false,
         paused: false,
         connected: false,
-        phase: 'idle', // idle | topic | interactive | conversation | done
+        phase: 'idle',
         overallRemaining: CONFIG.TOTAL_SECONDS,
         phaseRemaining: CONFIG.PHASE_LIMITS.topic,
         timerId: null,
@@ -546,6 +801,67 @@
       }
     };
 
+    function getSelectedMock() {
+      return MOCK_SETS.find(m => m.id === Number(state.selectedMockId)) || MOCK_SETS[0];
+    }
+
+    function populateMockSelector() {
+      const select = $('mock-set-select');
+      if (!select) return;
+      select.innerHTML = MOCK_SETS.map(m => `<option value="${m.id}">Mock ${m.id}</option>`).join('');
+      select.value = String(state.selectedMockId);
+      updateMockDescription();
+      select.addEventListener('change', () => {
+        state.selectedMockId = Number(select.value);
+        localStorage.setItem('trinity_g7_selected_mock_v1', String(state.selectedMockId));
+        updateMockDescription();
+      });
+    }
+
+    function updateMockDescription() {
+      const m = getSelectedMock();
+      const el = $('mock-set-description');
+      if (el) { el.textContent = ''; el.style.display = 'none'; }
+    }
+
+    function calculateOverallGrade(phases) {
+      const letters = ['topic','interactive','conversation'].map(k => String(phases?.[k]?.grade || 'N/A').toUpperCase());
+      if (letters.some(x => !['A','B','C','D'].includes(x))) return 'RESULT UNAVAILABLE';
+      const key = letters.sort().join('');
+      const table = {
+        AAA:'DISTINCTION', AAB:'DISTINCTION', AAC:'DISTINCTION', AAD:'PASS',
+        ABB:'MERIT', ABC:'MERIT', ABD:'PASS', ACC:'MERIT', ACD:'PASS', ADD:'FAIL',
+        BBB:'MERIT', BBC:'MERIT', BBD:'PASS', BCC:'PASS', BCD:'PASS', BDD:'FAIL',
+        CCC:'PASS', CCD:'PASS', CDD:'FAIL', DDD:'FAIL'
+      };
+      return table[key] || 'RESULT UNAVAILABLE';
+    }
+
+    function detectPossibleExaminerEcho(transcript) {
+      const examiner = transcript.filter(t => t.role === 'examiner').map(t => normaliseWords(t.text)).filter(x => x.split(' ').length >= 8);
+      const candidates = transcript.filter(t => t.role === 'candidate' && t.text && t.text.trim());
+      let candidateWords = 0, suspectedWords = 0, examples = [];
+      for (const turn of candidates) {
+        const text = normaliseWords(turn.text);
+        const words = text.split(' ').filter(Boolean);
+        candidateWords += words.length;
+        if (words.length < 8) continue;
+        let best = 0;
+        for (const ex of examiner) {
+          const a = new Set(words), b = new Set(ex.split(' '));
+          const overlap = [...a].filter(w => b.has(w)).length;
+          const score = overlap / Math.max(1, Math.min(a.size, b.size));
+          if (score > best) best = score;
+        }
+        if (best >= 0.82) { suspectedWords += words.length; if (examples.length < 3) examples.push(turn.text.slice(0,180)); }
+      }
+      return {ratio: candidateWords ? suspectedWords / candidateWords : 0, candidateWords, suspectedWords, examples};
+    }
+
+    function normaliseWords(value) {
+      return String(value || '').toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     /* -------------------- STORAGE -------------------- */
     function loadAll() {
       try {
@@ -572,6 +888,8 @@
       $('topic-desc').value = state.topic.desc;
       $('topic-points').value = state.topic.points;
       $('topic-examples').value = state.topic.examples;
+      state.selectedMockId = Number(localStorage.getItem('trinity_g7_selected_mock_v1') || 1);
+      populateMockSelector();
       renderHistory();
     }
 
@@ -788,7 +1106,6 @@
 
         if (!state.exam.running || state.exam.paused || !state.exam.connected || !state.exam.ws || state.exam.ws.readyState !== WebSocket.OPEN) return;
 
-        // Resample actual browser rate (e.g. 44.1/48 kHz) cleanly to 16 kHz PCM
         const resampled = downsampleFloat32(input, state.exam.actualMicSampleRate, 16000);
         const pcm = floatTo16BitPCM(resampled);
         const b64 = arrayBufferToBase64(pcm);
@@ -803,8 +1120,6 @@
         } catch (e) { /* handled by ws onerror/onclose */ }
       };
       source.connect(processor);
-      // ScriptProcessorNode must be connected to an output to keep callbacks firing.
-      // Route it through a zero-gain node so the microphone is never played aloud.
       const silentGain = ctxIn.createGain();
       silentGain.gain.value = 0;
       state.exam.micSilentGain = silentGain;
@@ -925,6 +1240,7 @@
     /* -------------------- EXAMINER SYSTEM INSTRUCTION -------------------- */
     function buildSystemInstruction() {
       const t = state.topic;
+      const mock = getSelectedMock();
       const topicInfo = t.title
         ? `Candidate's prepared topic: "${t.title}". Candidate's shared notes: description: "${t.desc}"; discussion points: "${t.points}"; examples: "${t.examples}".`
         : 'The candidate has not entered a topic title. Ask them to identify their chosen topic.';
@@ -950,7 +1266,9 @@ The candidate leads this discussion. Invite them to introduce their topic and de
 Keep the topic discussion going throughout the full five minutes. If the candidate gives a short answer, gently invite them to explain why or give an example. If they give a long answer, let them finish and then choose one interesting detail to explore. If they ask you a question, answer briefly and return the discussion naturally to their topic. If there is a pause and time remains, ask a simple follow-up connected to the last point discussed. Do not conclude the topic discussion, say "thank you, that's all", or switch to the interactive task before the explicit phase-control message.
 
 PHASE 2 — INTERACTIVE TASK (up to 4 minutes):
-When explicitly cued, introduce one unfamiliar, realistic situation in a short prompt. The candidate must take control by asking you questions to obtain information, make comments, suggest options and keep the interaction moving. Do not reveal all information at once. Answer what they ask naturally and add only enough detail to sustain the interaction. Invite their opinion when appropriate. Do not ask the candidate to simply give a speech.
+Use this selected original practice scenario: ${mock.task}
+Private examiner information (do not reveal all at once; reveal only when the candidate asks a relevant question): ${mock.facts}
+When explicitly cued, give the candidate only the situation prompt in natural British English. The candidate must take control by asking questions to obtain information, making comments and suggestions, and keeping the interaction moving. Answer the question actually asked, using the private facts consistently. Do not volunteer the entire solution. The examiner's turns should normally be shorter than the candidate's. If the candidate repeats your words, do not reward the repetition; respond naturally and give them an opportunity to ask a genuine question. If they ask a relevant follow-up, provide the next piece of information. Do not ask the candidate to simply give a speech.
 
 PHASE 3 — CONVERSATION (up to 5 minutes):
 When explicitly cued, have a natural two-way conversation about these two different Grade 7 subject areas, spending roughly half the available time on each:
@@ -1063,8 +1381,6 @@ Do not announce grades, scores or feedback until the examination has ended.`;
             state.exam.examinerSpeakingUntil = Date.now();
           }
 
-          // BidiGenerateContent versions normally nest transcription under serverContent.
-          // Keep partial text as it arrives; only commit it once the server marks the turn complete.
           if (sc.inputTranscription && sc.inputTranscription.text) {
             state.exam.bufferCandidateText += sc.inputTranscription.text;
             updateLiveCaption('candidate', state.exam.bufferCandidateText);
@@ -1186,7 +1502,8 @@ Do not announce grades, scores or feedback until the examination has ended.`;
         state.exam.phase = 'interactive';
         state.exam.phaseRemaining = CONFIG.PHASE_LIMITS.interactive;
         addTranscript('system', '--- Moving to Phase 2: Interactive (4 minutes) ---');
-        sendTextCue('[PHASE CONTROL: START PHASE 2 - INTERACTIVE] The Phase 1 timer has now ended. Only now move to Phase 2. Start the interactive task now. Give one short unfamiliar situation prompt. Explain briefly that the candidate should ask you questions to find out more. Then stop speaking and allow the candidate to lead.');
+        const mock = getSelectedMock();
+        sendTextCue(`[PHASE CONTROL: START PHASE 2 - INTERACTIVE] The Phase 1 timer has now ended. Only now move to Phase 2. Use this task: ${mock.task} Private facts: ${mock.facts} Give one short natural prompt and tell the candidate to ask you questions to find out more. Do not reveal the private facts unless asked. Then stop speaking and allow the candidate to lead.`);
       } else if (state.exam.phase === 'interactive') {
         state.exam.phase = 'conversation';
         state.exam.phaseRemaining = CONFIG.PHASE_LIMITS.conversation;
@@ -1211,8 +1528,6 @@ Do not announce grades, scores or feedback until the examination has ended.`;
         }
 
         if (state.exam.phaseRemaining <= 0 && !state.exam.phaseTransitionPending) {
-          // The phase clock stops at zero. Allow the current candidate answer and
-          // the examiner's response to finish, using the exam's one-minute admin buffer.
           state.exam.phaseTransitionPending = true;
           state.exam.phaseExpiredAt = Date.now();
           state.exam.phaseGraceDeadline = Date.now() + 20000;
@@ -1235,7 +1550,6 @@ Do not announce grades, scores or feedback until the examination has ended.`;
           const safeToMove = minimumFinishWindowPassed && !candidateRecentlySpeaking && !examinerStillResponding && !candidateCaptionPending;
           const graceExpired = now >= state.exam.phaseGraceDeadline;
           if (graceExpired) {
-            // Preserve any final partial captions under the phase in which they were spoken.
             if (state.exam.bufferCandidateText.trim()) {
               clearLiveCaption('candidate');
               addTranscript('candidate', state.exam.bufferCandidateText);
@@ -1262,8 +1576,10 @@ Do not announce grades, scores or feedback until the examination has ended.`;
       $('assessment-container').style.display = 'none';
       $('transcript-body').innerHTML = '';
 
-      const shuffled = [...CONFIG.SUBJECT_AREAS].sort(() => Math.random() - 0.5);
-      state.exam.selectedSubjects = shuffled.slice(0, 2);
+      const mock = getSelectedMock();
+      state.exam.selectedMock = mock;
+      $('current-mock-label').textContent = `Mock ${mock.id}`;
+      state.exam.selectedSubjects = [...mock.subjects];
       state.exam.transcript = [];
       state.exam.overallRemaining = CONFIG.TOTAL_SECONDS;
       state.exam.phaseRemaining = CONFIG.PHASE_LIMITS.topic;
@@ -1384,13 +1700,15 @@ Do not announce grades, scores or feedback until the examination has ended.`;
       const wordsByPhase = Object.fromEntries(['topic', 'interactive', 'conversation'].map(p => [p, candidateTurns.filter(t => t.phase === p).reduce((n, t) => n + t.text.trim().split(/\s+/).filter(Boolean).length, 0)]));
       const allPhasesCovered = ['topic', 'interactive', 'conversation'].every(p => wordsByPhase[p] >= 15);
 
-      if (candidateWords < 75 || !allPhasesCovered) {
-        statusEl.innerHTML = '<div class="alert alert-warn">The result is <strong>RESULT UNAVAILABLE</strong>. There is not enough candidate speech across all three phases for a fair overall Grade 7 estimate. Check that your microphone captions are capturing your answers, then complete all three phases.</div>';
+      const echoCheck = detectPossibleExaminerEcho(state.exam.transcript);
+      if (candidateWords < 75 || !allPhasesCovered || echoCheck.ratio >= 0.20) {
+        const echoWarning = echoCheck.ratio >= 0.20 ? ` Possible examiner-audio contamination detected: approximately ${Math.round(echoCheck.ratio * 100)}% of candidate words closely match examiner wording. Use headphones, reduce speaker volume, and retake the mock.` : '';
+        statusEl.innerHTML = `<div class="alert alert-warn">The result is <strong>RESULT UNAVAILABLE</strong>. ${candidateWords < 75 || !allPhasesCovered ? 'There is not enough reliable candidate speech across all three phases.' : 'The transcript may contain examiner speech incorrectly attributed to the candidate.'}${echoWarning} The app will not guess a grade from unreliable evidence.</div>`;
         const record = {
           id: Date.now(), date: new Date().toLocaleString('en-GB'),
-          topicTitle: state.topic.title || 'Untitled Topic',
+          topicTitle: state.topic.title || 'Untitled Topic', mockTitle: getSelectedMock().title,
           duration: formatTime(CONFIG.TOTAL_SECONDS - state.exam.overallRemaining),
-          finalGrade: 'RESULT UNAVAILABLE', transcript: state.exam.transcript, report: null
+          finalGrade: 'RESULT UNAVAILABLE', transcript: state.exam.transcript, report: null, integrity: echoCheck
         };
         state.history.unshift(record);
         localStorage.setItem(CONFIG.STORAGE_HISTORY, JSON.stringify(state.history));
@@ -1402,12 +1720,12 @@ Do not announce grades, scores or feedback until the examination has ended.`;
 
       statusEl.innerHTML = 'Generating official-style Trinity GESE Grade 7 assessment from your transcript...';
 
-      const prompt = `You are an experienced Trinity GESE Grade 7 (CEFR B2.1) practice assessor. Assess only the candidate's actual spoken contributions in this transcript. Do not treat the examiner's words as candidate evidence. Do not invent errors, examples, achievements or missing content.
-Evaluate each phase against the official Grade 7 task demands: Topic = connected extended turns, ideas/opinions with reasons, engage examiner, answer and ask questions, clarify; Interactive = take control, ask questions to elicit information, make comments/suggestions, invite examiner comment and manage turns; Conversation = respond appropriately and share responsibility for sustaining discussion across both subject areas. Also consider B2 range and control of grammar/vocabulary, and relevant Grade 7 functions (advice, advantages/disadvantages, suggestions, past habits, possibility/uncertainty, eliciting expansion, agreement/disagreement).
-Clearly state that pronunciation, intonation and detailed spoken fluency cannot be reliably assessed from text transcription alone. Do not award a high grade just because the candidate spoke many words. Judge relevance, development, interaction, language range and accuracy. If a phase has too little evidence, mark that phase insufficient and set the overall result to RESULT UNAVAILABLE rather than guessing.
-Return ONLY valid JSON. Use exactly one allowed string for finalGrade: DISTINCTION, MERIT, PASS, FAIL, or RESULT UNAVAILABLE. Use exactly one allowed string for each phase grade: A, B, C, D, or N/A. Do not use markdown fences. Schema:
+      const prompt = `You are an experienced Trinity GESE Grade 7 (CEFR B2.1) practice assessor. Assess only the candidate's actual spoken contributions in this transcript. Do not treat examiner words as candidate evidence. Do not invent errors, examples, achievements or missing content.
+Use Trinity's published single criterion: TASK FULFILMENT in each phase. Apply these published performance-band meanings consistently: A = very effective, clearly comprehensible, highly appropriate, comprehensive coverage and consistently accurate/appropriate language; B = generally effective and appropriate, good coverage, some inaccuracies or hesitancy but interaction generally progresses; C = moderately effective and partially fulfils the task, uneven samples, inaccuracies may affect meaning, pauses/support may be needed; D = very limited or unclear contributions, task not fulfilled even with support, communication breakdown. Do not turn these into a numerical percentage.
+Phase-specific task evidence: Topic = connected extended turns, varied facts/ideas/opinions with reasons, engage examiner, ask and answer questions, handle clarification; Interactive = candidate takes control, asks purposeful questions, follows up on new information, makes comments/suggestions, invites examiner comment and manages turns; Conversation = collaborative exchange across BOTH selected subject areas, responds to ideas, gives opinions/reasons/examples and shares responsibility for maintaining discussion. Consider Grade 7 grammar, lexis, phonology only where evidence exists, appropriacy, and promptness/fluency. Do not penalise an accent. Do not reward repeating the examiner.
+Assess each phase independently with a defensible A/B/C/D or N/A. Cite exact candidate examples in the report. If transcription is incomplete, speaker attribution is doubtful, or a phase lacks evidence, use N/A rather than guessing. Pronunciation, intonation and detailed spoken fluency cannot be reliably assessed from text transcription alone; explicitly disclose this. Do not award a high grade merely because the candidate spoke many words.
+Return ONLY valid JSON. The app calculates the overall outcome from the three phase letters using Trinity's published Grades 7–9 conversion table, so do NOT invent or calculate a final overall grade. Use exactly one allowed string for each phase grade: A, B, C, D, or N/A. Do not use markdown fences. Schema:
 {
-  "finalGrade": "RESULT UNAVAILABLE",
   "overallReason": "string",
   "b2Summary": "string",
   "phases": {
@@ -1434,7 +1752,7 @@ ${transcriptText}`;
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json' }
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2, maxOutputTokens: 1800 }
             })
           });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -1453,6 +1771,8 @@ ${transcriptText}`;
         return;
       }
 
+      parsed.finalGrade = calculateOverallGrade(parsed.phases);
+      parsed.gradeMethod = 'Overall result calculated locally from Trinity published Grades 7–9 conversion table.';
       statusEl.innerHTML = '';
       renderAssessmentReport(parsed, contentEl);
       $('btn-export-current').style.display = 'inline-flex';
@@ -1461,6 +1781,7 @@ ${transcriptText}`;
         id: Date.now(),
         date: new Date().toLocaleString('en-GB'),
         topicTitle: state.topic.title || 'Untitled Topic',
+        mockTitle: getSelectedMock().title,
         duration: formatTime(CONFIG.TOTAL_SECONDS - state.exam.overallRemaining),
         finalGrade: parsed.finalGrade || 'RESULT UNAVAILABLE',
         transcript: state.exam.transcript,
@@ -1480,6 +1801,7 @@ ${transcriptText}`;
           <div class="grade-outcome">${esc(r.finalGrade)}</div>
           <div style="max-width:720px; margin:0 auto; font-size:0.9rem; opacity:0.92;">${esc(r.overallReason)}</div>
         </div>
+        <div class="alert alert-ok"><strong>Phase profile:</strong> Topic ${esc(r.phases?.topic?.grade)} · Interactive ${esc(r.phases?.interactive?.grade)} · Conversation ${esc(r.phases?.conversation?.grade)}. Overall outcome calculated using the published Trinity Grades 7–9 conversion table. This remains an unofficial practice estimate.</div>
         <div class="alert alert-warn">
           <strong>Important Limitation:</strong> Pronunciation, intonation and detailed speech fluency are not reliably measured from a transcript alone. This is an unofficial AI practice estimate, not an official Trinity College London result.
         </div>
@@ -1521,6 +1843,7 @@ ${transcriptText}`;
         'TRINITY GESE GRADE 7 (B2) MOCK EXAMINATION REPORT',
         `Date: ${rec.date}`,
         `Topic: ${rec.topicTitle}`,
+        `Mock Set: ${rec.mockTitle || 'Legacy mock'}`,
         `Duration: ${rec.duration}`,
         `Estimated Final Grade: ${rec.finalGrade}`,
         '',
@@ -1552,9 +1875,9 @@ ${transcriptText}`;
         div.innerHTML = `
           <div>
             <strong>${item.topicTitle}</strong> <span class="badge badge-ok">${item.finalGrade}</span>
-            <div class="muted" style="font-size:0.8rem;">${item.date} • Duration: ${item.duration}</div>
+            <div class="muted" style="font-size:0.8rem;">${item.mockTitle || 'Mock examination'} • ${item.date} • Duration: ${item.duration}</div>
           </div>
-          <div style="display:flex; gap:0.4rem;">
+          <div style="display:flex; gap:0.45rem;">
             <button class="btn btn-secondary" data-open="${item.id}">View</button>
             <button class="btn btn-secondary" data-export="${item.id}">Export</button>
             <button class="btn btn-danger" data-del="${item.id}">Delete</button>
@@ -1569,7 +1892,8 @@ ${transcriptText}`;
           if (!rec) return;
           const detail = $('history-detail');
           detail.style.display = 'block';
-          renderAssessmentReport(rec.report, detail);
+          if (rec.report) renderAssessmentReport(rec.report, detail);
+          else detail.innerHTML = `<div class="alert alert-warn"><strong>Result unavailable.</strong> This attempt did not contain enough reliable candidate speech, or possible examiner-audio contamination was detected. Retake the mock using headphones. Transcript remains available through Export.</div>`;
           detail.scrollIntoView({ behavior: 'smooth' });
         };
       });
