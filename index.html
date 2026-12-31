@@ -402,7 +402,7 @@
       <div class="card">
         <h2>API Settings &amp; Examiner Configuration</h2>
         <div class="alert alert-warn">
-          <strong>Security &amp; Privacy Notice:</strong> Your API key is stored locally in your browser (<code>localStorage</code>) and sent only to Google's Gemini API endpoints. <strong>Never publish this file with a real API key inside a public repository.</strong> Microphone audio is streamed to Google Gemini for real-time processing; this is not an offline application.
+          <strong>Security &amp; Privacy Notice:</strong> Your API key is stored in this browser's <code>localStorage</code> and is visible to anyone who can use this browser profile. If this site is public, visitors can inspect the page and any key you hard-code into it. Never commit a real key to a public repository. Microphone audio and transcripts are streamed to Google Gemini for processing; this is not an offline or private-local application. Restrict the key in Google AI Studio/Cloud and monitor usage.
         </div>
 
         <label class="field-label" for="api-key-input">Gemini API Key</label>
@@ -414,10 +414,8 @@
             <label class="field-label" for="model-select">Preferred Gemini Live Model</label>
             <select id="model-select">
               <option value="gemini-4-live">gemini-4-live (Primary)</option>
-              <option value="gemini-3.8-live">gemini-3.8-live (Fallback 1)</option>
-              <option value="gemini-3-flash-live">gemini-3-flash-live (Fallback 2)</option>
-              <option value="gemini-2.5-flash-native-audio-dialog">gemini-2.5-flash-native-audio-dialog (Fallback 3)</option>
-              <option value="gemini-2.5-flash-native-audio-preview-09-2025">gemini-2.5-flash-native-audio-preview-09-2025</option>
+              <option value="gemini-3.8-live">gemini-3.8-live (Fallback)</option>
+              <option value="gemini-live-2.5-flash-native-audio">gemini-live-2.5-flash-native-audio (Fallback)</option>
             </select>
           </div>
           <div>
@@ -453,7 +451,7 @@
         <ol class="muted" style="line-height:1.8;">
           <li><strong>Enter your API Key:</strong> Open <em>API Settings</em>, paste your Gemini API key, click <em>Save Settings</em>, and click <em>Test API Connection</em>.</li>
           <li><strong>Prepare your Topic:</strong> Open <em>Topic Prep</em> and enter your topic title and brief notes.</li>
-          <li><strong>Allow Microphone Access:</strong> Open <em>Exam Room</em>, click <em>Test Microphone</em> to verify your level meter moves, then click <em>Start Mock Exam</em> and allow microphone access. Use headphones for best results.</li>
+          <li><strong>Allow Microphone Access:</strong> Open this site over HTTPS (GitHub Pages is supported), click <em>Test Microphone</em> and speak to confirm the meter moves, then start the exam. Use headphones to reduce echo.</li>
           <li><strong>Deploy to GitHub Pages:</strong> Create a GitHub repository, upload this single <code>index.html</code> file (never include your API key inside the code), go to <em>Settings → Pages</em>, select the <code>main</code> branch, and save.</li>
         </ol>
         <h3>Official Grade 7 Subject Areas (Phase 3)</h3>
@@ -468,12 +466,13 @@
 
     // Configurable model list (edit here if Google releases new model IDs)
     const CONFIG = {
+      // BidiGenerateContent-compatible conversational audio models.
+      // Availability is project/region/tier dependent; fallback is attempted only
+      // after the selected model returns a real setup error.
       LIVE_MODELS: [
         'gemini-4-live',
         'gemini-3.8-live',
-        'gemini-3-flash-live',
-        'gemini-2.5-flash-native-audio-dialog',
-        'gemini-2.5-flash-native-audio-preview-09-2025'
+        'gemini-live-2.5-flash-native-audio'
       ],
       ASSESSMENT_MODELS: [
         'gemini-3.5-flash-lite',
@@ -525,6 +524,7 @@
         audioCtxOut: null,
         micStream: null,
         micProcessor: null,
+        micSilentGain: null,
         micAnalyser: null,
         outAnalyser: null,
         nextPlayTime: 0,
@@ -796,7 +796,13 @@
         } catch (e) { /* handled by ws onerror/onclose */ }
       };
       source.connect(processor);
-      processor.connect(ctxIn.destination);
+      // ScriptProcessorNode must be connected to an output to keep callbacks firing.
+      // Route it through a zero-gain node so the microphone is never played aloud.
+      const silentGain = ctxIn.createGain();
+      silentGain.gain.value = 0;
+      state.exam.micSilentGain = silentGain;
+      processor.connect(silentGain);
+      silentGain.connect(ctxIn.destination);
 
       setMicDiag('Microphone ready', 'badge-ok');
     }
@@ -863,6 +869,7 @@
     function cleanupAudio() {
       if (state.exam.rafId) { cancelAnimationFrame(state.exam.rafId); state.exam.rafId = null; }
       if (state.exam.micProcessor) { try { state.exam.micProcessor.disconnect(); } catch (e) {} state.exam.micProcessor = null; }
+      if (state.exam.micSilentGain) { try { state.exam.micSilentGain.disconnect(); } catch (e) {} state.exam.micSilentGain = null; }
       if (state.exam.micStream) { state.exam.micStream.getTracks().forEach(t => t.stop()); state.exam.micStream = null; }
       if (state.exam.audioCtxIn) { try { state.exam.audioCtxIn.close(); } catch (e) {} state.exam.audioCtxIn = null; }
       if (state.exam.audioCtxOut) { try { state.exam.audioCtxOut.close(); } catch (e) {} state.exam.audioCtxOut = null; }
@@ -976,9 +983,17 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
           ws.send(JSON.stringify(setupPayload));
         };
 
-        ws.onmessage = (event) => {
+        ws.onmessage = async (event) => {
+          let raw = event.data;
           let msg;
-          try { msg = JSON.parse(event.data); } catch (e) { return; }
+          try {
+            if (raw instanceof Blob) raw = await raw.text();
+            else if (raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
+            msg = JSON.parse(raw);
+          } catch (e) {
+            showExamError('Received an unreadable message from Gemini Live. The connection may need to be restarted.');
+            return;
+          }
 
           if (msg.setupComplete) {
             if (!settled) {
@@ -1008,6 +1023,7 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
             if (!settled) {
               settled = true;
               clearTimeout(timeout);
+              try { ws.close(); } catch (e) {}
               reject(new Error(errMsg));
             } else {
               showExamError(`Gemini Live error: ${errMsg}`);
@@ -1018,6 +1034,8 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
           const sc = msg.serverContent;
           if (!sc) return;
 
+          // BidiGenerateContent versions normally nest transcription under serverContent.
+          // Keep partial text as it arrives; only commit it once the server marks the turn complete.
           if (sc.inputTranscription && sc.inputTranscription.text) {
             state.exam.bufferCandidateText += sc.inputTranscription.text;
             updateLiveCaption('candidate', state.exam.bufferCandidateText);
@@ -1059,6 +1077,11 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
         };
 
         ws.onclose = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            reject(new Error(`WebSocket closed before ${modelName} completed setup.`));
+          }
           if (state.exam.ws === ws) {
             state.exam.connected = false;
             if (state.exam.running && !state.exam.manualClose) {
@@ -1275,13 +1298,28 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
       $('btn-retry-assessment').style.display = 'none';
       $('btn-export-current').style.display = 'none';
 
+      const candidateTurns = state.exam.transcript.filter(t => t.role === 'candidate' && t.text && t.text.trim());
       const transcriptText = state.exam.transcript
         .filter(t => t.role === 'candidate' || t.role === 'examiner')
         .map(t => `[${t.phase.toUpperCase()} ${t.time}] ${t.role.toUpperCase()}: ${t.text}`)
         .join('\n');
+      const candidateWords = candidateTurns.reduce((n, t) => n + t.text.trim().split(/\s+/).filter(Boolean).length, 0);
+      const coveredPhases = new Set(candidateTurns.map(t => t.phase));
+      const allPhasesCovered = ['topic', 'interactive', 'conversation'].every(p => coveredPhases.has(p));
 
-      if (!transcriptText.trim()) {
-        statusEl.innerHTML = '<div class="alert alert-warn">No spoken transcript was captured, so the estimated result is <strong>RESULT UNAVAILABLE</strong>.</div>';
+      if (candidateWords < 20 || !allPhasesCovered) {
+        statusEl.innerHTML = '<div class="alert alert-warn">The result is <strong>RESULT UNAVAILABLE</strong>. There is not enough candidate speech across all three phases for a fair overall Grade 7 estimate. Check that your microphone captions are capturing your answers, then complete all three phases.</div>';
+        const record = {
+          id: Date.now(), date: new Date().toLocaleString('en-GB'),
+          topicTitle: state.topic.title || 'Untitled Topic',
+          duration: formatTime(CONFIG.TOTAL_SECONDS - state.exam.overallRemaining),
+          finalGrade: 'RESULT UNAVAILABLE', transcript: state.exam.transcript, report: null
+        };
+        state.history.unshift(record);
+        localStorage.setItem(CONFIG.STORAGE_HISTORY, JSON.stringify(state.history));
+        renderHistory();
+        window.currentExamRecord = record;
+        $('btn-export-current').style.display = 'inline-flex';
         return;
       }
 
@@ -1290,21 +1328,22 @@ Do NOT reveal them beforehand. Transition from the first to the second by saying
       const prompt = `You are a Trinity College London GESE Grade 7 (CEFR B2) assessment specialist.
 Assess the candidate's ACTUAL transcript below. Do NOT invent mistakes or quote sentences not in the transcript.
 Clearly note that pronunciation and detailed speech fluency cannot be reliably assessed from a transcript alone.
-Return ONLY valid JSON matching this schema:
+Return ONLY valid JSON. Use exactly one allowed string for finalGrade: DISTINCTION, MERIT, PASS, FAIL, or RESULT UNAVAILABLE. Use exactly one allowed string for each phase grade: A, B, C, D, or N/A. Do not use markdown fences. Schema:
 {
-  "finalGrade": "DISTINCTION" | "MERIT" | "PASS" | "FAIL" | "RESULT UNAVAILABLE",
+  "finalGrade": "RESULT UNAVAILABLE",
   "overallReason": "string",
   "b2Summary": "string",
   "phases": {
-    "topic": { "grade": "A"|"B"|"C"|"D"|"N/A", "strengths": "string", "weaknesses": "string", "examples": "string" },
-    "interactive": { "grade": "A"|"B"|"C"|"D"|"N/A", "strengths": "string", "weaknesses": "string", "examples": "string" },
-    "conversation": { "grade": "A"|"B"|"C"|"D"|"N/A", "strengths": "string", "weaknesses": "string", "examples": "string" }
+    "topic": { "grade": "N/A", "strengths": "string", "weaknesses": "string", "examples": "string" },
+    "interactive": { "grade": "N/A", "strengths": "string", "weaknesses": "string", "examples": "string" },
+    "conversation": { "grade": "N/A", "strengths": "string", "weaknesses": "string", "examples": "string" }
   },
   "grammarCorrections": [{ "said": "string", "better": "string", "why": "string" }],
   "vocabImprovements": [{ "basic": "string", "b2Alternative": "string" }],
-  "weakAreas": ["string", "string", "string"],
-  "practicePlan": ["string", "string", "string", "string", "string"]
+  "weakAreas": ["string"],
+  "practicePlan": ["string"]
 }
+Do not invent an official numerical threshold or claim to reproduce Trinity's confidential examiner standard. The final grade is an unofficial estimate based on the evidence supplied.
 
 TRANSCRIPT:
 ${transcriptText}`;
@@ -1522,7 +1561,7 @@ ${transcriptText}`;
           const err = await resp.json().catch(() => ({}));
           throw new Error(err?.error?.message || `HTTP ${resp.status}`);
         }
-        resEl.innerHTML = '<div class="alert alert-ok">API key is valid and connected successfully!</div>';
+        resEl.innerHTML = '<div class="alert alert-ok">API key accepted by the Gemini models endpoint. This does not yet prove that your selected Live model can start an audio session; use Start Mock Exam to test that.</div>';
       } catch (err) {
         resEl.innerHTML = `<div class="alert alert-err">Connection test failed: ${err.message}</div>`;
       }
